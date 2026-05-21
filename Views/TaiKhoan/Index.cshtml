@@ -1,0 +1,263 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.TaiKhoan>
+
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    int total     = Model.Count();
+    int admins    = Model.Count(u => u.VaiTro == "Admin");
+    int customers = Model.Count(u => u.VaiTro != "Admin");
+    int locked    = Model.Count(u => u.TrangThai == false);
+}
+
+<div class="admin-page container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-users-gear me-2 text-primary"></i>Quản lý tài khoản
+            </h4>
+            <small class="text-muted">Xem, khóa và xóa tài khoản người dùng</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-user-plus me-1"></i> Thêm tài khoản
+            </a>
+            <a asp-controller="TaiKhoan" asp-action="Dashboard" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 rounded-3 py-2 small mb-3 d-flex align-items-center">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-primary">
+                <div class="stat-value">@total</div>
+                <div class="stat-label">Tổng tài khoản</div>
+                <i class="fa-solid fa-users stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-warning">
+                <div class="stat-value">@admins</div>
+                <div class="stat-label">Quản trị viên</div>
+                <i class="fa-solid fa-user-shield stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-success">
+                <div class="stat-value">@customers</div>
+                <div class="stat-label">Khách hàng</div>
+                <i class="fa-solid fa-user stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-danger">
+                <div class="stat-value">@locked</div>
+                <div class="stat-label">Bị khóa</div>
+                <i class="fa-solid fa-lock stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter + Table Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3 pb-0">
+            <ul class="nav nav-tabs border-0" id="userTab">
+                <li class="nav-item">
+                    <button class="nav-tab-btn active" onclick="filterUsers('all', this)">
+                        Tất cả <span class="badge bg-secondary ms-1">@total</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-tab-btn text-warning" onclick="filterUsers('Admin', this)">
+                        Admin <span class="badge bg-warning text-dark ms-1">@admins</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-tab-btn text-success" onclick="filterUsers('KhachHang', this)">
+                        Khách hàng <span class="badge bg-success ms-1">@customers</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-tab-btn text-danger" onclick="filterUsers('locked', this)">
+                        Bị khóa <span class="badge bg-danger ms-1">@locked</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="small text-uppercase text-muted">
+                            <th class="ps-4">Người dùng</th>
+                            <th>Email</th>
+                            <th>Điện thoại</th>
+                            <th class="text-center">Vai trò</th>
+                            <th class="text-center">Xác thực</th>
+                            <th>Ngày tạo</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-users-slash fa-2x mb-2 d-block"></i>
+                                    Chưa có tài khoản nào
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var user in Model)
+                        {
+                            string dataRole   = user.VaiTro ?? "KhachHang";
+                            string dataLocked = (user.TrangThai == false) ? "true" : "false";
+                            <tr class="user-row" data-role="@dataRole" data-locked="@dataLocked">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar @(user.VaiTro == "Admin" ? "admin-avatar" : "")">
+                                            @(user.HoTen?.Length > 0 ? user.HoTen[0].ToString().ToUpper() : "?")
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold small">@user.HoTen</div>
+                                            <div class="text-muted" style="font-size:11px">@@user.TenDangNhap</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small text-muted">@user.Email</td>
+                                <td class="small text-muted">@(user.SoDienThoai ?? "—")</td>
+                                <td class="text-center">
+                                    @if (user.VaiTro == "Admin")
+                                    {
+                                        <span class="role-badge role-admin">
+                                            <i class="fa-solid fa-shield-halved me-1"></i>Admin
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="role-badge role-customer">
+                                            <i class="fa-solid fa-user me-1"></i>Khách hàng
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (user.IsVerified == true)
+                                    {
+                                        <i class="fa-solid fa-circle-check text-success" title="Đã xác thực"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa-solid fa-circle-xmark text-warning" title="Chưa xác thực"></i>
+                                    }
+                                </td>
+                                <td class="text-muted small">@user.NgayTao?.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">
+                                    @if (user.TrangThai == true)
+                                    {
+                                        <span class="status-badge badge-active">
+                                            <i class="fa-solid fa-circle me-1" style="font-size:8px"></i>Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge badge-locked">
+                                            <i class="fa-solid fa-lock me-1"></i>Bị khóa
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a asp-action="Edit" asp-route-id="@user.TenDangNhap"
+                                           class="btn btn-outline-primary btn-sm rounded-pill px-2"
+                                           title="Sửa tài khoản">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        @if (user.VaiTro != "Admin")
+                                        {
+                                            <form asp-action="ToggleTrangThai" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@user.TenDangNhap" />
+                                                @if (user.TrangThai == true)
+                                                {
+                                                    <button type="submit" class="btn btn-outline-warning btn-sm rounded-pill px-2"
+                                                            title="Khóa tài khoản"
+                                                            onclick="return confirm('Khóa tài khoản @user.TenDangNhap?')">
+                                                        <i class="fa-solid fa-lock"></i>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-2"
+                                                            title="Mở khóa tài khoản"
+                                                            onclick="return confirm('Mở khóa tài khoản @user.TenDangNhap?')">
+                                                        <i class="fa-solid fa-lock-open"></i>
+                                                    </button>
+                                                }
+                                            </form>
+                                            <a asp-action="Delete" asp-route-id="@user.TenDangNhap"
+                                               class="btn btn-outline-danger btn-sm rounded-pill px-2"
+                                               title="Xóa tài khoản">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card { border-radius: 14px; padding: 20px; position: relative; overflow: hidden; color: white; }
+    .stat-warning { background: linear-gradient(135deg,#f6c23e,#e0a800); }
+    .stat-success { background: linear-gradient(135deg,#1cc88a,#13855c); }
+    .stat-primary { background: linear-gradient(135deg,#4e73df,#224abe); }
+    .stat-danger  { background: linear-gradient(135deg,#e74a3b,#be2617); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+    .stat-icon { position: absolute; right: -8px; bottom: -12px; font-size: 4rem; opacity: 0.2; }
+
+    .nav-tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 10px 16px; font-weight: 600; font-size: 14px; color: #6c757d; cursor: pointer; transition: all 0.2s; }
+    .nav-tab-btn:hover { color: #d62828; }
+    .nav-tab-btn.active { color: #d62828; border-bottom-color: #d62828; }
+
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #4e73df; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .admin-avatar { background: linear-gradient(135deg,#f6c23e,#e0a800); }
+
+    .role-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+    .role-admin    { background: #fff8e1; color: #e65100; border: 1px solid #ffe082; }
+    .role-customer { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+
+    .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+    .badge-active { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-locked { background: #fce4ec; color: #c62828; border: 1px solid #ef9a9a; }
+</style>
+
+<script>
+    function filterUsers(filter, btn) {
+        document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.user-row').forEach(row => {
+            let show = false;
+            if (filter === 'all') show = true;
+            else if (filter === 'Admin') show = row.dataset.role === 'Admin';
+            else if (filter === 'KhachHang') show = row.dataset.role !== 'Admin';
+            else if (filter === 'locked') show = row.dataset.locked === 'true';
+            row.style.display = show ? '' : 'none';
+        });
+    }
+</script>

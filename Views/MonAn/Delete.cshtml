@@ -1,0 +1,58 @@
+@model BaoCaoCuoiKy.Models.MonAn
+
+@{
+    ViewData["Title"] = "Xóa món ăn";
+}
+
+<div class="container-fluid py-4" style="max-width:580px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0 text-danger">
+            <i class="fa-solid fa-trash me-2"></i>Xóa món ăn
+        </h4>
+        <a asp-action="AdminIndex" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="d-flex gap-3 mb-4 p-3 rounded-3" style="background:#fce4ec">
+                <img src="~/images/@Model.HinhAnh"
+                     alt="@Model.TenMon"
+                     style="width:90px;height:90px;object-fit:cover;border-radius:12px;flex-shrink:0"
+                     onerror="this.onerror=null;this.src='/images/default_food.svg'" />
+                <div>
+                    <div class="fw-bold fs-6 text-danger">@Model.TenMon</div>
+                    <div class="text-muted small mt-1">
+                        <i class="fa-solid fa-tag me-1"></i>@Model.MaLoaiNavigation?.TenLoai
+                        &nbsp;|&nbsp; Mã: <strong>@Model.MaMon</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                        <i class="fa-solid fa-dollar-sign me-1"></i>
+                        <span class="text-danger fw-bold">@Model.GiaBan.ToString("N0") VNĐ</span>
+                    </div>
+                    @if (Model.MoTaNgan != null)
+                    {
+                        <div class="text-muted mt-1" style="font-size:12px">@Model.MoTaNgan</div>
+                    }
+                </div>
+            </div>
+
+            <div class="alert alert-warning border-0 rounded-3 py-2 small mb-4">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                Thao tác này <strong>không thể hoàn tác</strong>. Tất cả dữ liệu liên quan (đánh giá, chi tiết đơn hàng) cũng sẽ bị xóa.
+            </div>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="MaMon" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold"
+                            onclick="return confirm('Chắc chắn xóa món \"@Model.TenMon\"?')">
+                        <i class="fa-solid fa-trash me-2"></i>Xác nhận xóa
+                    </button>
+                    <a asp-action="AdminIndex" class="btn btn-outline-secondary px-4 rounded-pill">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

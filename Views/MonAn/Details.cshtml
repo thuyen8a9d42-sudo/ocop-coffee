@@ -1,0 +1,319 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@model BaoCaoCuoiKy.Models.MonAn
+
+@{
+    ViewData["Title"] = Model.TenMon + " - OCOP COFFEE";
+    var sessionUser = HttpContextAccessor.HttpContext?.Session.GetString("UserName");
+    var sessionRole = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+    var reviews = ViewBag.DanhGia as IEnumerable<BaoCaoCuoiKy.Models.DanhGium> ?? Enumerable.Empty<BaoCaoCuoiKy.Models.DanhGium>();
+    double avgSao = ViewBag.AvgSao is double d ? d : 0.0;
+    int reviewCount = reviews.Count();
+    bool daMuaMon = ViewBag.DaMuaMon is bool b1 && b1;
+    bool daRating = ViewBag.DaRating is bool b2 && b2;
+}
+
+<div class="container py-4" style="max-width:1100px">
+
+    <!-- Breadcrumb -->
+    <nav class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-danger">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-danger">Thực đơn</a></li>
+            <li class="breadcrumb-item active text-muted">@Model.TenMon</li>
+        </ol>
+    </nav>
+
+    <!-- Main product card -->
+    <div class="row g-4 bg-white rounded-4 shadow-sm p-4 mb-4">
+
+        <!-- Image -->
+        <div class="col-md-5">
+            <div class="rounded-3 overflow-hidden" style="height:380px;background:#f8f9fa;position:relative">
+                <img src="~/images/@Model.HinhAnh" class="w-100 h-100" alt="@Model.TenMon"
+                     style="object-fit:cover;transition:transform .4s"
+                     onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"
+                     onerror="this.src='/images/default_food.svg'">
+                @if (Model.GiaBan < 100000)
+                {
+                    <span style="position:absolute;top:16px;left:-8px;background:#d62828;color:#fff;padding:6px 20px;border-radius:0 20px 20px 0;font-size:12px;font-weight:700;box-shadow:2px 2px 6px rgba(0,0,0,.2)">
+                        Giá tốt nhất
+                    </span>
+                }
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="col-md-7">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <h2 class="fw-bold mb-0" style="font-size:1.6rem">@Model.TenMon</h2>
+                @if (sessionRole == "Admin")
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.MaMon" class="btn btn-warning btn-sm rounded-pill px-3 flex-shrink-0">
+                        <i class="fa-solid fa-pen me-1"></i>Sửa (Admin)
+                    </a>
+                }
+            </div>
+
+            <!-- Rating summary -->
+            @if (reviewCount > 0)
+            {
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div>
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="fa-star @(i <= Math.Round(avgSao) ? "fa-solid text-warning" : "fa-regular text-muted")" style="font-size:14px"></i>
+                        }
+                    </div>
+                    <span class="fw-bold small">@avgSao.ToString("0.0")</span>
+                    <span class="text-muted small">(@reviewCount đánh giá)</span>
+                </div>
+            }
+
+            <div class="h3 fw-bold text-danger mb-3">@Model.GiaBan.ToString("N0") VNĐ</div>
+
+            <div class="d-flex gap-4 mb-3 text-muted small">
+                <div>
+                    <i class="fa-solid fa-tag me-1"></i>
+                    <strong>Danh mục:</strong> @Model.MaLoaiNavigation?.TenLoai
+                </div>
+                <div>
+                    <i class="fa-solid fa-circle @(Model.TrangThai == true ? "text-success" : "text-danger") me-1" style="font-size:8px"></i>
+                    @(Model.TrangThai == true ? "Còn hàng" : "Hết hàng")
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MoTaNgan))
+            {
+                <p class="text-muted mb-4" style="line-height:1.7">@Model.MoTaNgan</p>
+            }
+
+            <!-- Order section -->
+            <div class="p-3 rounded-3" style="background:#fdf8f2;border:1px solid #f0e0c8">
+                @if (sessionUser != null && sessionRole != "Admin")
+                {
+                    <form asp-controller="GioHang" asp-action="AddToCart" method="post" class="d-flex gap-3 align-items-end">
+                        <input type="hidden" name="maMon" value="@Model.MaMon" />
+                        <div>
+                            <label class="form-label small fw-bold text-muted mb-1">SỐ LƯỢNG</label>
+                            <input type="number" name="soLuong" value="1" min="1" max="50"
+                                   class="form-control text-center fw-bold"
+                                   style="width:90px;height:46px;font-size:1.1rem" />
+                        </div>
+                        <button type="submit" class="btn btn-danger fw-bold rounded-pill px-4 flex-grow-1" style="height:46px">
+                            <i class="fa-solid fa-cart-plus me-2"></i>Đặt món ngay
+                        </button>
+                    </form>
+                }
+                else if (sessionRole == "Admin")
+                {
+                    <div class="text-muted small text-center py-2">
+                        <i class="fa-solid fa-shield-halved me-1"></i>
+                        Admin không thể đặt món. Vui lòng đăng nhập bằng tài khoản khách hàng.
+                    </div>
+                }
+                else
+                {
+                    <!-- Guest: show a real button that goes to login -->
+                    <div class="d-flex gap-3 align-items-center">
+                        <div>
+                            <label class="form-label small fw-bold text-muted mb-1">SỐ LƯỢNG</label>
+                            <input type="number" value="1" min="1" class="form-control text-center fw-bold bg-light"
+                                   style="width:90px;height:46px;font-size:1.1rem" readonly />
+                        </div>
+                        <a asp-controller="TaiKhoan" asp-action="Login"
+                           class="btn btn-danger fw-bold rounded-pill px-4 flex-grow-1 text-decoration-none text-center"
+                           style="height:46px;display:flex;align-items:center;justify-content:center">
+                            <i class="fa-solid fa-cart-plus me-2"></i>Đặt món ngay
+                        </a>
+                    </div>
+                    <p class="text-muted small mb-0 mt-2 text-center">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        Bạn cần <a asp-controller="TaiKhoan" asp-action="Login" class="text-danger fw-bold text-decoration-none">đăng nhập</a>
+                        hoặc <a asp-controller="TaiKhoan" asp-action="Register" class="text-danger fw-bold text-decoration-none">đăng ký</a> để đặt món.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs: Chi tiết / Đánh giá -->
+    <div class="bg-white rounded-4 shadow-sm p-4">
+        <ul class="nav nav-tabs border-0 mb-4" id="detailTabs">
+            <li class="nav-item">
+                <button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#tabChiTiet"
+                        style="border:none;border-bottom:3px solid transparent;padding-bottom:10px">
+                    <i class="fa-solid fa-circle-info me-1"></i>Thông tin chi tiết
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#tabDanhGia"
+                        style="border:none;border-bottom:3px solid transparent;padding-bottom:10px">
+                    <i class="fa-solid fa-star me-1"></i>Đánh giá
+                    @if (reviewCount > 0) { <span class="badge bg-danger ms-1">@reviewCount</span> }
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Chi tiết -->
+            <div class="tab-pane fade show active" id="tabChiTiet">
+                @if (!string.IsNullOrEmpty(Model.ChiTiet))
+                {
+                    <div style="line-height:1.8">@Html.Raw(Model.ChiTiet)</div>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic">Chưa có thông tin chi tiết cho món này.</p>
+                }
+            </div>
+
+            <!-- Đánh giá -->
+            <div class="tab-pane fade" id="tabDanhGia">
+                <div class="row g-4">
+
+                    <!-- Form gửi đánh giá -->
+                    <div class="col-md-5">
+                        <div class="p-3 rounded-3" style="background:#f8f9fa">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-pen me-2 text-danger"></i>Gửi đánh giá của bạn</h6>
+                            @if (sessionRole == "Admin")
+                            {
+                                <p class="text-muted small fst-italic text-center py-3">
+                                    <i class="fa-solid fa-shield-halved me-1"></i>Admin không thể gửi đánh giá.
+                                </p>
+                            }
+                            else if (sessionUser == null)
+                            {
+                                <div class="text-center py-3">
+                                    <i class="fa-regular fa-star fa-2x text-warning mb-2 d-block"></i>
+                                    <p class="text-muted small mb-3">Đăng nhập để gửi đánh giá của bạn</p>
+                                    <a asp-controller="TaiKhoan" asp-action="Login"
+                                       class="btn btn-danger btn-sm rounded-pill px-4 fw-bold">
+                                        <i class="fa-solid fa-right-to-bracket me-1"></i>Đăng nhập ngay
+                                    </a>
+                                </div>
+                            }
+                            else if (daRating)
+                            {
+                                <div class="text-center py-3">
+                                    <i class="fa-solid fa-circle-check fa-2x text-success mb-2 d-block"></i>
+                                    <p class="text-muted small mb-0">Bạn đã đánh giá món này rồi.</p>
+                                    <p class="text-muted" style="font-size:11px">Đánh giá đang chờ kiểm duyệt hoặc đã được hiển thị.</p>
+                                </div>
+                            }
+                            else if (!daMuaMon)
+                            {
+                                <div class="text-center py-3">
+                                    <i class="fa-solid fa-lock fa-2x text-muted mb-2 d-block"></i>
+                                    <p class="text-muted small mb-3">Chỉ khách hàng đã mua món này mới có thể đánh giá.</p>
+                                    <a asp-controller="MonAn" asp-action="Index"
+                                       class="btn btn-danger btn-sm rounded-pill px-4 fw-bold">
+                                        <i class="fa-solid fa-cart-shopping me-1"></i>Đặt món ngay
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="DanhGia" asp-action="PostComment" method="post">
+                                    <input type="hidden" name="maMon" value="@Model.MaMon" />
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Đánh giá sao</label>
+                                        <select name="soSao" class="form-select form-select-sm">
+                                            <option value="5">⭐⭐⭐⭐⭐  Tuyệt vời</option>
+                                            <option value="4">⭐⭐⭐⭐  Rất tốt</option>
+                                            <option value="3">⭐⭐⭐  Bình thường</option>
+                                            <option value="2">⭐⭐  Tạm được</option>
+                                            <option value="1">⭐  Kém</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Cảm nhận của bạn</label>
+                                        <textarea name="noiDung" class="form-control form-control-sm" rows="4"
+                                                  placeholder="Món ăn này như thế nào?..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold w-100">
+                                        <i class="fa-solid fa-paper-plane me-2"></i>Gửi đánh giá
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Danh sách đánh giá -->
+                    <div class="col-md-7">
+                        @if (reviewCount > 0)
+                        {
+                            <div class="mb-3 d-flex align-items-center gap-3">
+                                <div class="text-center">
+                                    <div class="fw-bold" style="font-size:2.5rem;line-height:1">@avgSao.ToString("0.0")</div>
+                                    <div>
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="fa-star @(i <= Math.Round(avgSao) ? "fa-solid text-warning" : "fa-regular text-muted")" style="font-size:12px"></i>
+                                        }
+                                    </div>
+                                    <div class="text-muted small">@reviewCount đánh giá</div>
+                                </div>
+                            </div>
+
+                            @foreach (var rv in reviews)
+                            {
+                                <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                                    <div style="width:36px;height:36px;border-radius:50%;background:#d62828;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">
+                                        @(rv.TenDangNhapNavigation?.HoTen?.Length > 0 ? char.ToUpper(rv.TenDangNhapNavigation.HoTen[0]).ToString() : "K")
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <span class="fw-bold small">@(rv.TenDangNhapNavigation?.HoTen ?? rv.TenDangNhap)</span>
+                                                <div>
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        <i class="fa-star @(i <= (rv.SoSao ?? 0) ? "fa-solid text-warning" : "fa-regular text-muted")" style="font-size:11px"></i>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <span class="text-muted" style="font-size:11px">@rv.NgayBinhLuan?.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                        <p class="small text-dark mb-0 mt-1">@rv.NoiDung</p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-comments fa-3x mb-3 d-block"></i>
+                                Chưa có đánh giá nào. Hãy là người đầu tiên!
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back button -->
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fa-solid fa-arrow-left me-2"></i>Quay lại thực đơn
+        </a>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link.active {
+        border-bottom: 3px solid #d62828 !important;
+        color: #d62828 !important;
+        font-weight: 700;
+    }
+    .nav-tabs .nav-link {
+        color: #555;
+        border: none;
+        border-bottom: 3px solid transparent;
+    }
+    .nav-tabs .nav-link:hover {
+        color: #d62828;
+        border-color: transparent;
+    }
+</style>

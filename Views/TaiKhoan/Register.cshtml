@@ -1,0 +1,120 @@
+@model BaoCaoCuoiKy.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = "Đăng ký thành viên";
+}
+
+<div class="auth-page">
+    <div class="auth-left d-none d-lg-flex">
+        <div class="auth-left-content">
+            <div class="auth-brand">OCOP <span>COFFEE</span></div>
+            <h2>Tham gia cùng chúng tôi!</h2>
+            <p>Tạo tài khoản để trải nghiệm đặt món trực tuyến và nhận những ưu đãi đặc biệt từ OCOP COFFEE.</p>
+            <div class="auth-features">
+                <div class="auth-feature"><i class="fa-solid fa-check"></i> Đặt món nhanh, không cần gọi điện</div>
+                <div class="auth-feature"><i class="fa-solid fa-check"></i> Lưu lịch sử đơn hàng</div>
+                <div class="auth-feature"><i class="fa-solid fa-check"></i> Nhận thông báo khuyến mãi qua Email</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <div class="text-center mb-4">
+                <div class="auth-icon mb-3">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Tạo tài khoản</h3>
+                <p class="text-muted small">Điền thông tin để đăng ký thành viên</p>
+            </div>
+
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 rounded-3 py-2 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="TenDangNhap" class="form-label fw-bold small">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-at text-muted"></i></span>
+                        <input asp-for="TenDangNhap" class="form-control border-start-0 ps-0" placeholder="Ví dụ: nguyenvana" />
+                    </div>
+                    <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label asp-for="MatKhauHash" class="form-label fw-bold small">Mật khẩu</label>
+                        <input asp-for="MatKhauHash" type="password" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                        <span asp-validation-for="MatKhauHash" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="ConfirmPassword" class="form-label fw-bold small">Xác nhận</label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Nhập lại mật khẩu" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HoTen" class="form-label fw-bold small">Họ và tên</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-id-card text-muted"></i></span>
+                        <input asp-for="HoTen" class="form-control border-start-0 ps-0" placeholder="Nguyễn Văn A" />
+                    </div>
+                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-7">
+                        <label asp-for="Email" class="form-label fw-bold small">Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="email@gmail.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-5">
+                        <label asp-for="SoDienThoai" class="form-label fw-bold small">Điện thoại</label>
+                        <input asp-for="SoDienThoai" class="form-control" placeholder="0xxxxxxxxx" />
+                    </div>
+                </div>
+
+                <div class="alert border-0 rounded-3 py-2 small d-flex align-items-start mb-3" style="background:#fff8e7">
+                    <i class="fa-solid fa-envelope-circle-check me-2 mt-1" style="color:#c9a84c"></i>
+                    <span>Sau khi đăng ký, mã <strong>OTP 6 số</strong> sẽ được gửi ngay đến <strong>Email</strong> của bạn để xác thực tài khoản.</span>
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100 py-2 fw-bold rounded-pill">
+                    <i class="fa-solid fa-user-plus me-2"></i>Đăng ký ngay
+                </button>
+            </form>
+
+            <hr class="my-3">
+            <p class="text-center text-muted small">
+                Đã có tài khoản?
+                <a asp-action="Login" class="text-danger fw-bold text-decoration-none">Đăng nhập</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page { display: flex; min-height: calc(100vh - 160px); }
+    .auth-left {
+        flex: 1; background: linear-gradient(135deg, #1a1a1a 0%, #3d0000 100%);
+        display: flex; align-items: center; justify-content: center; padding: 60px;
+    }
+    .auth-left-content { color: white; max-width: 400px; }
+    .auth-brand { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 32px; }
+    .auth-brand span { color: #d62828; }
+    .auth-left-content h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 16px; }
+    .auth-left-content p { color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 32px; }
+    .auth-feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.85); font-size: 14px; margin-bottom: 12px; }
+    .auth-feature i { color: #c9a84c; }
+
+    .auth-right { flex: 0 0 520px; display: flex; align-items: center; justify-content: center; padding: 40px 32px; background: white; overflow-y: auto; }
+    .auth-form-box { width: 100%; max-width: 420px; }
+    .auth-icon { width: 60px; height: 60px; background: #fff3f3; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #d62828; margin: 0 auto; }
+    .input-group-text { background: #f8f9fa !important; border-color: #dee2e6; }
+    .form-control:focus { border-color: #d62828; box-shadow: 0 0 0 0.2rem rgba(214,40,40,0.12); }
+    @@media (max-width: 991px) { .auth-right { flex: 1; } }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

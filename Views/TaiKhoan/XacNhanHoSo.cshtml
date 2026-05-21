@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Xác nhận thay đổi thông tin";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-danger text-white text-center py-4 border-0 rounded-top-4">
+                    <i class="fa-solid fa-shield-halved fa-2x mb-2 d-block"></i>
+                    <h5 class="mb-0 fw-bold">Xác nhận thay đổi</h5>
+                    <small class="text-white-50">Nhập mã OTP được gửi đến email của bạn</small>
+                </div>
+
+                <div class="card-body p-4">
+                    @if (TempData["Message"] != null)
+                    {
+                        <div class="alert alert-info border-0 rounded-3 small py-2 mb-3">
+                            <i class="fa-solid fa-circle-info me-2"></i>@TempData["Message"]
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger border-0 rounded-3 small py-2 mb-3">
+                            <i class="fa-solid fa-circle-exclamation me-2"></i>@TempData["ErrorMessage"]
+                        </div>
+                    }
+
+                    <form asp-action="XacNhanHoSo" method="post">
+                        <div class="mb-4 text-center">
+                            <label class="form-label fw-bold">Mã OTP (hiệu lực 5 phút)</label>
+                            <input type="text" id="otp" name="otp"
+                                   class="form-control form-control-lg text-center fw-bold"
+                                   placeholder="------" maxlength="6" required
+                                   style="letter-spacing:8px;font-size:1.5rem" autofocus />
+                        </div>
+
+                        <!-- Countdown 5 phút -->
+                        <div class="text-center text-muted small mb-4">
+                            Mã hết hạn sau: <span id="otpCountdown" class="fw-bold text-danger">05:00</span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-danger fw-bold rounded-pill">
+                                <i class="fa-solid fa-check me-2"></i>Xác nhận
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a asp-action="HoSo" class="text-muted small text-decoration-none">
+                            <i class="fa-solid fa-arrow-left me-1"></i>Quay lại và thay đổi thông tin
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Countdown 5 phút
+    var total = 5 * 60;
+    var el = document.getElementById('otpCountdown');
+    var timer = setInterval(function () {
+        total--;
+        if (total <= 0) {
+            clearInterval(timer);
+            el.textContent = 'Đã hết hạn';
+            el.classList.remove('text-danger');
+            el.classList.add('text-muted');
+        } else {
+            var m = Math.floor(total / 60).toString().padStart(2, '0');
+            var s = (total % 60).toString().padStart(2, '0');
+            el.textContent = m + ':' + s;
+        }
+    }, 1000);
+
+    document.getElementById('otp').focus();
+</script>
+}

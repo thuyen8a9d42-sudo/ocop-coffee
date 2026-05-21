@@ -1,0 +1,65 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.DanhGium>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.NoiDung)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SoSao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayBinhLuan)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrangThaiDuyet)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaMonNavigation)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TenDangNhapNavigation)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.NoiDung)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SoSao)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.NgayBinhLuan)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TrangThaiDuyet)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MaMonNavigation.MaMon)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TenDangNhapNavigation.TenDangNhap)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaDg">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaDg">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaDg">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,144 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.GioHang>
+
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    decimal tongTien = 0;
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4 fw-bold text-danger">GIỎ HÀNG CỦA BẠN</h2>
+    <hr />
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-bold py-3">
+                        Các món ăn đã chọn
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr class="text-muted small text-uppercase">
+                                        <th scope="col" class="ps-4">Món ăn</th>
+                                        <th scope="col">Đơn giá</th>
+                                        <th scope="col" class="text-center">Số lượng</th>
+                                        <th scope="col">Thành tiền</th>
+                                        <th scope="col"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        decimal thanhTienMon = item.SoLuong * item.MaMonNavigation.GiaBan;
+                                        tongTien += thanhTienMon;
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="~/images/@item.MaMonNavigation.HinhAnh" class="rounded me-3" alt="@item.MaMonNavigation.TenMon" style="width: 60px; height: 60px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/default_food.svg'">
+                                                    <a asp-controller="MonAn" asp-action="Details" asp-route-id="@item.MaMon" class="text-dark fw-bold text-decoration-none">
+                                                        @item.MaMonNavigation.TenMon
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td>@item.MaMonNavigation.GiaBan.ToString("N0") VNĐ</td>
+                                            <td class="text-center">
+                                                <span class="fw-bold">@item.SoLuong</span>
+                                            </td>
+                                            <td class="fw-bold text-danger">@thanhTienMon.ToString("N0") VNĐ</td>
+                                            <td>
+                                                <form asp-action="Delete" asp-route-id="@item.MaGioHang" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa món này khỏi giỏ hàng?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold py-3">
+                        Tổng kết giỏ hàng
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="fw-bold">Tổng tiền:</span>
+                            <span class="fw-bold text-danger fs-5">@tongTien.ToString("N0") VNĐ</span>
+                        </div>
+                        <hr />
+                        <p class="text-muted small">Phí vận chuyển và các chi phí khác sẽ được tính khi xác nhận đơn hàng.</p>
+                        <form asp-controller="DonHang" asp-action="ThanhToan" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <textarea name="ghiChu" class="form-control form-control-sm" rows="2" placeholder="Ghi chú đơn hàng (tuỳ chọn)..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">
+                                <i class="fa-solid fa-credit-card me-2"></i> Thanh Toán
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-5 shadow-sm rounded">
+            <i class="fa-solid fa-shopping-cart fa-3x mb-3 text-info"></i>
+            <h4 class="fw-bold">Giỏ hàng của bạn đang trống!</h4>
+            <p class="mb-4">Hãy khám phá thực đơn và thêm những món ăn yêu thích vào giỏ nhé.</p>
+            <a asp-controller="MonAn" asp-action="Index" class="btn btn-danger btn-lg rounded-pill px-4">
+                <i class="fa-solid fa-utensils me-2"></i> Xem thực đơn ngay
+            </a>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between mt-4">
+        <a asp-controller="MonAn" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-2"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+</div>
+
+<style>
+    .table img {
+        border: 1px solid #eee;
+    }
+    .form-control-sm {
+        height: calc(1.5em + 0.5rem + 2px); /* Adjust height for better alignment */
+    }
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        border-radius: 0.2rem;
+    }
+    .table th, .table td {
+        white-space: nowrap; /* Prevent text wrapping in table cells */
+    }
+    .table td:nth-child(1) {
+        width: 40%; /* Adjust width for product name column */
+    }
+    .table td:nth-child(3) {
+        width: 20%; /* Adjust width for quantity column */
+    }
+    .table td:nth-child(4) {
+        width: 15%; /* Adjust width for subtotal column */
+    }
+    .table td:nth-child(5) {
+        width: 5%; /* Adjust width for delete button */
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

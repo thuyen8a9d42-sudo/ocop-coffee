@@ -1,0 +1,16 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.LoaiMonAn>
+
+<div class="list-group shadow-sm mb-4">
+    <div class="list-group-item bg-danger text-white fw-bold">
+        <i class="fa-solid fa-utensils me-2"></i> DANH MỤC MÓN ĂN
+    </div>
+    @foreach (var item in Model)
+    {
+        <a asp-controller="MonAn" 
+           asp-action="Index" 
+           asp-route-maLoai="@item.MaLoai" 
+           class="list-group-item list-group-item-action">
+            @item.TenLoai
+        </a>
+    }
+</div>

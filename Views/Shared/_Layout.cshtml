@@ -1,0 +1,374 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@inject BaoCaoCuoiKy.Models.QuanLyNhaHangContext _context
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - OCOP COFFEE Ẩm Thực</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="shortcut icon" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --red: #d62828;
+            --red-dark: #a71d1d;
+            --dark: #1a1a1a;
+            --gold: #c9a84c;
+            --cream: #fdf8f2;
+            --gray-soft: #f5f5f5;
+        }
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: var(--cream);
+            color: #2d2d2d;
+        }
+        h1,h2,h3,.font-display { font-family: 'Playfair Display', serif; }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            background: var(--dark);
+            color: #bbb;
+            font-size: 13px;
+            padding: 6px 0;
+        }
+        .topbar a { color: #bbb; text-decoration: none; }
+        .topbar a:hover { color: var(--gold); }
+        .topbar .social-link { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); transition: background 0.2s; }
+        .topbar .social-link:hover { background: var(--red); color: white; }
+
+        /* ===== NAVBAR ===== */
+        .main-navbar {
+            background: #fff;
+            border-bottom: 3px solid var(--red);
+            padding: 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+        .navbar-brand-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--red) !important;
+            line-height: 1;
+        }
+        .navbar-brand-text span { color: var(--dark); }
+        .navbar-brand-sub { font-size: 9px; letter-spacing: 3px; color: #999; text-transform: uppercase; display: block; }
+
+        .main-navbar .nav-link {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark) !important;
+            padding: 22px 16px !important;
+            position: relative;
+            transition: color 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .main-navbar .nav-link::after {
+            content: ''; position: absolute; bottom: 0; left: 16px; right: 16px;
+            height: 3px; background: var(--red); transform: scaleX(0);
+            transition: transform 0.3s; border-radius: 2px 2px 0 0;
+        }
+        .main-navbar .nav-link:hover { color: var(--red) !important; }
+        .main-navbar .nav-link:hover::after { transform: scaleX(1); }
+        .main-navbar .nav-link.active { color: var(--red) !important; }
+        .main-navbar .nav-link.active::after { transform: scaleX(1); }
+
+        /* Search */
+        .search-input { border: 1px solid #e0e0e0; border-radius: 25px 0 0 25px !important; padding: 8px 16px; font-size: 13px; }
+        .search-input:focus { border-color: var(--red); box-shadow: none; }
+        .search-btn { border-radius: 0 25px 25px 0 !important; background: var(--red); border-color: var(--red); padding: 8px 16px; }
+        .search-btn:hover { background: var(--red-dark); border-color: var(--red-dark); }
+
+        /* Cart badge */
+        .cart-btn {
+            width: 42px; height: 42px; border-radius: 50%;
+            border: 2px solid var(--red);
+            display: inline-flex; align-items: center; justify-content: center;
+            color: var(--red); font-size: 18px;
+            position: relative; transition: all 0.2s;
+        }
+        .cart-btn:hover { background: var(--red); color: white; }
+        .cart-count {
+            position: absolute; top: -5px; right: -5px;
+            background: var(--red); color: white; font-size: 10px; font-weight: 700;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* User dropdown */
+        .user-btn { font-size: 13px; font-weight: 600; color: var(--dark); text-decoration: none; }
+        .user-btn:hover { color: var(--red); }
+        .dropdown-menu { border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.12); border-radius: 12px; padding: 8px; min-width: 200px; }
+        .dropdown-item { border-radius: 8px; font-size: 13px; padding: 8px 12px; }
+        .dropdown-item:hover { background: #fff3f3; color: var(--red); }
+
+        /* ===== MAIN CONTENT ===== */
+        .flash-messages { max-width: 1200px; margin: 16px auto 0; padding: 0 16px; }
+
+        /* ===== FOOTER ===== */
+        .site-footer { background: var(--dark); color: #9a9a9a; padding: 60px 0 0; }
+        .site-footer h5 { color: #fff; font-weight: 700; margin-bottom: 20px; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+        .site-footer a { color: #9a9a9a; text-decoration: none; font-size: 14px; display: block; margin-bottom: 8px; transition: color 0.2s, padding-left 0.2s; }
+        .site-footer a:hover { color: var(--gold); padding-left: 4px; }
+        .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #fff; }
+        .footer-brand span { color: var(--red); }
+        .footer-divider { border-color: rgba(255,255,255,0.08); margin: 40px 0 0; }
+        .footer-bottom { background: rgba(0,0,0,0.3); padding: 16px 0; font-size: 13px; }
+        .footer-social-link { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); display: inline-flex; align-items: center; justify-content: center; color: #9a9a9a; text-decoration: none; transition: all 0.2s; }
+        .footer-social-link:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+        /* ===== BACK TO TOP ===== */
+        #backToTop { position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px; background: var(--red); color: white; border: none; border-radius: 50%; font-size: 18px; cursor: pointer; display: none; z-index: 999; box-shadow: 0 4px 15px rgba(214,40,40,0.4); transition: opacity 0.3s; }
+        #backToTop:hover { background: var(--red-dark); }
+
+        /* ===== UTILITIES ===== */
+        .btn-red { background: var(--red); color: white; border: none; }
+        .btn-red:hover { background: var(--red-dark); color: white; }
+        .text-red { color: var(--red) !important; }
+
+        @@media (max-width: 991px) {
+            .main-navbar .nav-link { padding: 10px 16px !important; }
+            .main-navbar .nav-link::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="topbar d-none d-lg-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fa-solid fa-phone me-1" style="color:var(--gold)"></i>
+                Hotline: <strong>0375.565.898</strong>
+                &nbsp;|&nbsp;
+                <i class="fa-solid fa-clock me-1" style="color:var(--gold)"></i>
+                Mở cửa: 7:00 – 22:00 hàng ngày
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="#" class="social-link"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="social-link"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="#" class="social-link"><i class="fa-brands fa-youtube"></i></a>
+                @{
+                    var userName = HttpContextAccessor.HttpContext.Session.GetString("UserName");
+                    var userTen  = HttpContextAccessor.HttpContext.Session.GetString("UserTen");
+                    var userRole = HttpContextAccessor.HttpContext.Session.GetString("UserRole");
+                }
+                @if (userName != null)
+                {
+                    <span class="ms-3" style="font-size:13px">
+                        <i class="fa-regular fa-circle-user me-1" style="color:var(--gold)"></i>
+                        Chào, <strong style="color:#fff">@userTen</strong>
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <nav class="navbar navbar-expand-lg main-navbar sticky-top">
+        <div class="container">
+            <!-- Logo -->
+            <a class="navbar-brand me-4" asp-controller="Home" asp-action="Index">
+                <div class="navbar-brand-text">OCOP <span>COFFEE</span></div>
+                <span class="navbar-brand-sub">Ẩm Thực Tri Tôn · An Giang</span>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                @if (userRole == "Admin")
+                {
+                    <ul class="navbar-nav me-auto"></ul>
+
+                    <!-- Admin Right: user dropdown -->
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="dropdown ms-1">
+                            <a href="#" class="user-btn dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                                <div style="width:36px;height:36px;border-radius:50%;background:var(--red);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">
+                                    @(userTen?.Length > 0 ? userTen[0].ToString().ToUpper() : "A")
+                                </div>
+                                <span style="font-size:13px;font-weight:600">@userTen</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><div class="px-3 py-2 small fw-bold text-muted">Quản trị viên</div></li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="Details" asp-route-id="@userName"><i class="fa-solid fa-user me-2 text-muted"></i>Hồ sơ cá nhân</a></li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li><a class="dropdown-item text-danger" asp-controller="TaiKhoan" asp-action="Logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <!-- Customer Nav Links -->
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Thực đơn</a>
+                            <div class="dropdown-menu border-0 shadow-lg p-3" style="min-width:220px">
+                                <a class="dropdown-item fw-bold text-danger mb-1" asp-controller="MonAn" asp-action="Index">
+                                    <i class="fa-solid fa-utensils me-2"></i>Tất cả món ăn
+                                </a>
+                                <hr class="my-2">
+                                @await Component.InvokeAsync("MenuLoai")
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="LienHe">Liên hệ</a>
+                        </li>
+                    </ul>
+
+                    <!-- Search -->
+                    <form asp-controller="MonAn" asp-action="Search" method="get" class="d-flex me-3 my-2 my-lg-0" style="max-width:280px; flex:1">
+                        <input class="form-control search-input" type="search" name="query" placeholder="Tìm món ăn...">
+                        <button class="btn search-btn text-white" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </form>
+
+                    <!-- Right icons -->
+                    <div class="d-flex align-items-center gap-2">
+                        @{
+                            var cartCount = userName != null ? _context.GioHang.Count(g => g.TenDangNhap == userName) : 0;
+                        }
+                        <a asp-controller="GioHang" asp-action="Index" class="cart-btn text-decoration-none">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            @if (cartCount > 0) { <span class="cart-count">@cartCount</span> }
+                        </a>
+
+                        @if (userName != null)
+                        {
+                            <div class="dropdown ms-1">
+                                <a href="#" class="user-btn dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown">
+                                    <div style="width:36px;height:36px;border-radius:50%;background:var(--red);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">
+                                        @(userTen?.Length > 0 ? userTen[0].ToString().ToUpper() : "U")
+                                    </div>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><div class="px-3 py-2 small fw-bold text-muted">@userTen</div></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="Details" asp-route-id="@userName"><i class="fa-solid fa-user me-2 text-muted"></i>Hồ sơ cá nhân</a></li>
+                                    <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="HoSo"><i class="fa-solid fa-pen me-2 text-muted"></i>Sửa thông tin</a></li>
+                                    <li><a class="dropdown-item" asp-controller="DonHang" asp-action="LichSu"><i class="fa-solid fa-receipt me-2 text-muted"></i>Đơn hàng của tôi</a></li>
+                                    <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="DanhGiaCuaToi"><i class="fa-solid fa-star me-2 text-muted"></i>Đánh giá của tôi</a></li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item text-danger" asp-controller="TaiKhoan" asp-action="Logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</a></li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="TaiKhoan" asp-action="Login" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" style="font-size:13px">Đăng nhập</a>
+                            <a asp-controller="TaiKhoan" asp-action="Register" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" style="font-size:13px">Đăng ký</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 rounded-3 py-2" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show shadow-sm border-0 rounded-3 py-2" role="alert">
+                <i class="fa-solid fa-circle-info me-2"></i>@TempData["Message"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 rounded-3 py-2" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+    </div>
+
+    <!-- Main Content -->
+    <main role="main" class="pb-5">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand mb-3">OCOP <span>COFFEE</span></div>
+                    <p class="small mb-3" style="line-height:1.8">
+                        Nhà hàng OCOP COFFEE Ẩm Thực — nơi giao thoa tinh hoa ẩm thực Bảy Núi và hương vị đặc sản OCOP An Giang.
+                        Chúng tôi mang đến những trải nghiệm ẩm thực khó quên.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="footer-social-link"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="footer-social-link"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="#" class="footer-social-link"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h5>Khám phá</h5>
+                    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    <a asp-controller="MonAn" asp-action="Index">Thực đơn</a>
+                    <a asp-controller="Home" asp-action="LienHe">Liên hệ</a>
+                    <a asp-controller="DonHang" asp-action="LichSu">Đơn hàng</a>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h5>Danh mục</h5>
+                    <a href="#">Gà Ta Đặc Sản</a>
+                    <a href="#">Lẩu các loại</a>
+                    <a href="#">Đặc sản OCOP</a>
+                    <a href="#">Đồ uống</a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Liên hệ</h5>
+                    <p class="small mb-2"><i class="fa-solid fa-location-dot me-2" style="color:var(--gold)"></i>Hồ Soài Check, Tri Tôn, An Giang</p>
+                    <p class="small mb-2"><i class="fa-solid fa-phone me-2" style="color:var(--gold)"></i>0375.565.898</p>
+                    <p class="small mb-2"><i class="fa-solid fa-clock me-2" style="color:var(--gold)"></i>7:00 – 22:00 hàng ngày</p>
+                    <p class="small"><i class="fa-solid fa-envelope me-2" style="color:var(--gold)"></i>ococoffee.tritong@gmail.com</p>
+                </div>
+            </div>
+            <hr class="footer-divider">
+        </div>
+        <div class="footer-bottom">
+            <div class="container text-center">
+                <span class="small">&copy; 2026 OCOP COFFEE Ẩm Thực · Hồ Soài Check, Tri Tôn, An Giang · Phục vụ tinh hoa ẩm thực vùng Bảy Núi</span>
+            </div>
+        </div>
+    </footer>
+
+    <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <i class="fa-solid fa-chevron-up"></i>
+    </button>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        window.onscroll = function() {
+            document.getElementById('backToTop').style.display = window.scrollY > 300 ? 'flex' : 'none';
+        };
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

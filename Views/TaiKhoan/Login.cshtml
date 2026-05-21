@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="auth-page">
+    <div class="auth-left d-none d-lg-flex">
+        <div class="auth-left-content">
+            <div class="auth-brand">OCOP <span>COFFEE</span></div>
+            <h2>Chào mừng trở lại!</h2>
+            <p>Đăng nhập để đặt món, theo dõi đơn hàng và tận hưởng những ưu đãi dành riêng cho thành viên.</p>
+            <div class="auth-features">
+                <div class="auth-feature"><i class="fa-solid fa-check"></i> Đặt món trực tuyến nhanh chóng</div>
+                <div class="auth-feature"><i class="fa-solid fa-check"></i> Theo dõi lịch sử giao dịch</div>
+                <div class="auth-feature"><i class="fa-solid fa-check"></i> Ưu đãi dành riêng thành viên</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <div class="text-center mb-4">
+                <div class="auth-icon mb-3">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Đăng nhập</h3>
+                <p class="text-muted small">Nhập tài khoản để tiếp tục</p>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger border-0 rounded-3 py-2 small">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>@ViewBag.Error
+                </div>
+            }
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success border-0 rounded-3 py-2 small">
+                    <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-muted"></i></span>
+                        <input name="tenDangNhap" class="form-control border-start-0 ps-0" placeholder="Nhập tên đăng nhập..." required />
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold small">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                        <input name="matKhau" type="password" class="form-control border-start-0 ps-0" placeholder="Nhập mật khẩu..." required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-danger w-100 py-2 fw-bold rounded-pill">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i>Đăng nhập
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center text-muted small">
+                Chưa có tài khoản?
+                <a asp-action="Register" class="text-danger fw-bold text-decoration-none">Đăng ký ngay</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page { display: flex; min-height: calc(100vh - 160px); }
+    .auth-left {
+        flex: 1; background: linear-gradient(135deg, #1a1a1a 0%, #3d0000 100%);
+        display: flex; align-items: center; justify-content: center; padding: 60px;
+    }
+    .auth-left-content { color: white; max-width: 400px; }
+    .auth-brand { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 32px; }
+    .auth-brand span { color: #d62828; }
+    .auth-left-content h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 16px; }
+    .auth-left-content p { color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 32px; }
+    .auth-feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.85); font-size: 14px; margin-bottom: 12px; }
+    .auth-feature i { color: #c9a84c; font-size: 16px; }
+
+    .auth-right { flex: 0 0 480px; display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: white; }
+    .auth-form-box { width: 100%; max-width: 380px; }
+    .auth-icon { width: 60px; height: 60px; background: #fff3f3; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #d62828; margin: 0 auto; }
+    .input-group-text { background: #f8f9fa !important; border-color: #dee2e6; }
+    .form-control:focus { border-color: #d62828; box-shadow: 0 0 0 0.2rem rgba(214,40,40,0.12); }
+    .input-group .form-control:focus { border-color: #d62828; }
+    @@media (max-width: 991px) {
+        .auth-right { flex: 1; }
+    }
+</style>

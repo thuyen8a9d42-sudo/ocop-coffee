@@ -1,0 +1,57 @@
+@model BaoCaoCuoiKy.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = "Cập nhật thông tin cá nhân";
+}
+
+<div class="container py-5" style="max-width:560px">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header border-0 rounded-top-4 text-center py-4"
+             style="background:linear-gradient(135deg,#d62828,#a71d1d)">
+            <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:26px;font-weight:700;color:#fff">
+                @(Model.HoTen?.Length > 0 ? Model.HoTen[0].ToString().ToUpper() : "U")
+            </div>
+            <h5 class="mb-0 text-white fw-bold">Cập nhật thông tin cá nhân</h5>
+            <small class="text-white-50">@@<strong>@Model.TenDangNhap</strong></small>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="alert alert-info border-0 rounded-3 small py-2 mb-4">
+                <i class="fa-solid fa-shield-halved me-2"></i>
+                Sau khi lưu, một mã OTP sẽ được gửi đến email hiện tại của bạn để xác nhận thay đổi.
+            </div>
+
+            <form asp-action="HoSo" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Tên đăng nhập</label>
+                    <input class="form-control bg-light text-muted" value="@Model.TenDangNhap" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
+                    <input type="text" name="hoTen" class="form-control" value="@Model.HoTen" required placeholder="Nhập họ và tên..." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" value="@Model.Email" required placeholder="Nhập email..." />
+                    <div class="form-text small text-muted">OTP sẽ được gửi đến email hiện tại của bạn.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small">Số điện thoại</label>
+                    <input type="tel" name="soDienThoai" class="form-control" value="@Model.SoDienThoai" placeholder="0xxxxxxxxx" />
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-danger fw-bold rounded-pill">
+                        <i class="fa-solid fa-envelope me-2"></i>Lưu & Gửi OTP xác nhận
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model.TenDangNhap" class="btn btn-outline-secondary rounded-pill">
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

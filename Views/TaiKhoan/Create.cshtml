@@ -1,0 +1,75 @@
+@model BaoCaoCuoiKy.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = "Thêm tài khoản";
+}
+
+<div class="container-fluid py-4" style="max-width:720px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-user-plus me-2 text-primary"></i>Thêm tài khoản mới
+            </h4>
+            <small class="text-muted">Tài khoản được tạo bởi admin sẽ được xác thực ngay</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 rounded-3 py-2 small mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="TenDangNhap" class="form-label fw-bold small">Tên đăng nhập <span class="text-danger">*</span></label>
+                        <input asp-for="TenDangNhap" class="form-control" placeholder="Ví dụ: nguyenvana" />
+                        <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HoTen" class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
+                        <input asp-for="HoTen" class="form-control" placeholder="Nguyễn Văn A" />
+                        <span asp-validation-for="HoTen" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="MatKhauHash" class="form-label fw-bold small">Mật khẩu <span class="text-danger">*</span></label>
+                        <input asp-for="MatKhauHash" type="password" class="form-control" placeholder="Tối thiểu 8 ký tự" />
+                        <span asp-validation-for="MatKhauHash" class="text-danger small"></span>
+                        <div class="form-text text-muted" style="font-size:11px">Phải có chữ hoa, chữ thường, số và ký tự đặc biệt. Ví dụ: <code>Admin@12345</code></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
+                        <input asp-for="Email" class="form-control" placeholder="email@gmail.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SoDienThoai" class="form-label fw-bold small">Số điện thoại</label>
+                        <input asp-for="SoDienThoai" class="form-control" placeholder="0xxxxxxxxx" />
+                        <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="VaiTro" class="form-label fw-bold small">Vai trò</label>
+                        <select asp-for="VaiTro" class="form-select">
+                            <option value="KhachHang">Khách hàng</option>
+                            <option value="Admin">Quản trị viên</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Tạo tài khoản
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

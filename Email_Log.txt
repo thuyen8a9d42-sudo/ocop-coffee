@@ -1,0 +1,31 @@
+========================================
+To: thuyen8a9d41@gmail.com
+Subject: Mã xác thực OTP
+Body: Mã OTP của bạn là: 922835
+Time: 5/14/2026 10:41:21 PM
+========================================
+
+========================================
+To: thuyen8a9d41@gmail.com
+Subject: Mã OTP mới
+Body: Mã OTP mới của bạn là: 905691
+Time: 5/14/2026 10:41:58 PM
+========================================
+
+========================================
+To: thuyen8a9d42@gmail.com
+Subject: Mã xác thực OTP
+Body: Mã OTP của bạn là: 251421
+Time: 5/14/2026 10:54:39 PM
+========================================
+
+[5/15/2026 1:57:51 PM] To: thuyen8a9d42@gmail.com | Subject: Mã xác thực OTP | Body: Mã OTP của bạn là: 176690
+[5/15/2026 1:59:04 PM] To: thuyen8a9d42@gmail.com | Subject: Mã OTP mới | Body: Mã OTP mới của bạn là: 263847
+[5/15/2026 1:59:05 PM] To: thuyen8a9d42@gmail.com | Subject: Mã OTP mới | Body: Mã OTP mới của bạn là: 808636
+[5/15/2026 2:06:40 PM] To: thuyen8a9d41@gmail.com | Subject: Mã xác thực OTP | Body: Mã OTP của bạn là: 989638
+[5/15/2026 2:22:53 PM] To: thuyen8a9d41@gmail.com | Subject: Mã xác thực OTP | Body: Mã OTP của bạn là: <b style='font-size:24px;letter-spacing:4px'>800457</b>
+[5/15/2026 3:00:27 PM] To: thuyen8a9d42@gmail.com | Subject: Mã xác thực OTP | Body: Mã OTP của bạn là: <b style='font-size:24px;letter-spacing:4px'>701003</b>
+[5/15/2026 9:29:21 PM] To: thuyen8a9d41@gmail.com | Subject: Mã xác thực OTP | Body: Mã OTP của bạn là: <b style='font-size:24px;letter-spacing:4px'>716507</b>
+[5/15/2026 9:29:29 PM] To: thuyen8a9d41@gmail.com | Subject: Mã OTP mới | Body: Mã OTP mới của bạn là: 138868
+[5/15/2026 9:29:34 PM] To: thuyen8a9d41@gmail.com | Subject: Mã OTP mới | Body: Mã OTP mới của bạn là: 769757
+[5/15/2026 9:39:59 PM] To: thuyen8a9d41@gmail.com | Subject: Mã xác thực OTP | Body: Mã OTP của bạn là: <b style='font-size:24px;letter-spacing:4px'>702529</b>

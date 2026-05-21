@@ -1,0 +1,141 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.MonAn>
+@{
+    ViewData["Title"] = "Đánh giá của tôi";
+    var danhGiaDict = ViewBag.DanhGiaDict as Dictionary<string, BaoCaoCuoiKy.Models.DanhGium>
+                      ?? new Dictionary<string, BaoCaoCuoiKy.Models.DanhGium>();
+    var returnUrl = Url.Action("DanhGiaCuaToi", "TaiKhoan");
+}
+
+<div class="container py-4" style="max-width:900px">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-star me-2 text-warning"></i>Đánh giá của tôi</h4>
+            <small class="text-muted">Đánh giá các món ăn bạn đã mua và hoàn thành đơn hàng</small>
+        </div>
+        <a asp-controller="DonHang" asp-action="LichSu" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-receipt me-1"></i>Đơn hàng của tôi
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm py-2 mb-4">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm py-2 mb-4">
+            <i class="fa-solid fa-circle-xmark me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var mon in Model)
+        {
+            var danhGia = danhGiaDict.ContainsKey(mon.MaMon) ? danhGiaDict[mon.MaMon] : null;
+
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <div class="row g-3 align-items-start">
+
+                        <!-- Ảnh + tên món -->
+                        <div class="col-md-4 d-flex align-items-center gap-3">
+                            <img src="~/images/@mon.HinhAnh" alt="@mon.TenMon"
+                                 style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex-shrink:0"
+                                 onerror="this.src='/images/default_food.svg'">
+                            <div>
+                                <div class="fw-bold" style="font-size:15px">
+                                    <a asp-controller="MonAn" asp-action="Details" asp-route-id="@mon.MaMon"
+                                       class="text-dark text-decoration-none">@mon.TenMon</a>
+                                </div>
+                                <div class="text-danger small fw-bold">@mon.GiaBan.ToString("N0") VNĐ</div>
+                                <div class="text-muted" style="font-size:11px">@mon.MaLoaiNavigation?.TenLoai</div>
+                            </div>
+                        </div>
+
+                        <!-- Phần đánh giá -->
+                        <div class="col-md-8">
+                            @if (danhGia != null)
+                            {
+                                <!-- Đã đánh giá -->
+                                <div class="p-3 rounded-3" style="background:#f8f9fa">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fa-star @(i <= (danhGia.SoSao ?? 0) ? "fa-solid text-warning" : "fa-regular text-muted")" style="font-size:16px"></i>
+                                            }
+                                        </div>
+                                        @if (danhGia.TrangThaiDuyet == true)
+                                        {
+                                            <span class="badge bg-success rounded-pill" style="font-size:11px">
+                                                <i class="fa-solid fa-check me-1"></i>Đã duyệt
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark rounded-pill" style="font-size:11px">
+                                                <i class="fa-solid fa-clock me-1"></i>Chờ kiểm duyệt
+                                            </span>
+                                        }
+                                    </div>
+                                    <p class="mb-1 small text-dark">@danhGia.NoiDung</p>
+                                    <div class="text-muted" style="font-size:11px">
+                                        <i class="fa-regular fa-clock me-1"></i>@danhGia.NgayBinhLuan?.ToString("dd/MM/yyyy HH:mm")
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <!-- Form đánh giá -->
+                                <form asp-controller="DanhGia" asp-action="PostComment" method="post">
+                                    <input type="hidden" name="maMon" value="@mon.MaMon" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-sm-5">
+                                            <label class="form-label small fw-bold mb-1">Đánh giá sao</label>
+                                            <select name="soSao" class="form-select form-select-sm">
+                                                <option value="5">⭐⭐⭐⭐⭐  Tuyệt vời</option>
+                                                <option value="4">⭐⭐⭐⭐  Rất tốt</option>
+                                                <option value="3">⭐⭐⭐  Bình thường</option>
+                                                <option value="2">⭐⭐  Tạm được</option>
+                                                <option value="1">⭐  Kém</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-7">
+                                            <label class="form-label small fw-bold mb-1">Cảm nhận của bạn</label>
+                                            <textarea name="noiDung" class="form-control form-control-sm" rows="2"
+                                                      placeholder="Chia sẻ cảm nhận về món ăn..." required></textarea>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold">
+                                        <i class="fa-solid fa-paper-plane me-2"></i>Gửi đánh giá
+                                    </button>
+                                </form>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fa-solid fa-star fa-3x text-muted mb-3 d-block"></i>
+            <h5 class="text-muted">Bạn chưa có đơn hàng hoàn thành nào</h5>
+            <p class="text-muted small">Hãy đặt món và hoàn thành đơn hàng để có thể đánh giá.</p>
+            <a asp-controller="MonAn" asp-action="Index" class="btn btn-danger rounded-pill px-4 mt-2">
+                <i class="fa-solid fa-utensils me-2"></i>Xem thực đơn ngay
+            </a>
+        </div>
+    }
+
+</div>

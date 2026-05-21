@@ -1,0 +1,292 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.MonAn>
+
+@{
+    ViewData["Title"] = "Trang Chủ - OCOP COFFEE Ẩm Thực";
+    var categories = Model.Select(m => m.MaLoaiNavigation).Where(l => l != null).DistinctBy(l => l!.MaLoai).ToList();
+}
+
+<!-- ===== HERO SECTION ===== -->
+<div class="hero-section">
+    <div class="hero-overlay">
+        <div class="container h-100 d-flex align-items-center">
+            <div class="hero-content">
+                <p class="hero-tag">✦ Ẩm Thực Đặc Sản Vùng Bảy Núi</p>
+                <h1 class="hero-title">Hương vị <span>thuần túy</span><br>của đất trời An Giang</h1>
+                <p class="hero-desc">Nhà hàng OCOP COFFEE — nơi hội tụ tinh hoa ẩm thực Tri Tôn với những món đặc sản được chắt lọc từ thiên nhiên vùng Thất Sơn huyền bí.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="#menu-section" class="btn-hero-primary">
+                        <i class="fa-solid fa-utensils me-2"></i>Xem thực đơn
+                    </a>
+                    <a asp-controller="Home" asp-action="LienHe" class="btn-hero-outline">
+                        <i class="fa-solid fa-phone me-2"></i>Đặt bàn ngay
+                    </a>
+                </div>
+                <div class="hero-stats mt-4">
+                    <div class="hero-stat">
+                        <strong>@Model.Count()</strong>
+                        <span>Món ăn</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <strong>100%</strong>
+                        <span>Tươi sạch</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <strong>OCOP</strong>
+                        <span>Chứng nhận</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== FEATURES BAR ===== -->
+<div class="features-bar">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-sm-6 col-md-3 feature-item">
+                <i class="fa-solid fa-leaf"></i>
+                <div>
+                    <strong>Nguyên liệu sạch</strong>
+                    <span>Tươi từ thiên nhiên</span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3 feature-item">
+                <i class="fa-solid fa-fire-burner"></i>
+                <div>
+                    <strong>Nấu tại chỗ</strong>
+                    <span>Phục vụ nóng hổi</span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3 feature-item">
+                <i class="fa-solid fa-award"></i>
+                <div>
+                    <strong>Đặc sản OCOP</strong>
+                    <span>Chuẩn chứng nhận</span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3 feature-item border-0">
+                <i class="fa-solid fa-headset"></i>
+                <div>
+                    <strong>Phục vụ tận tình</strong>
+                    <span>7:00 – 22:00 mỗi ngày</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MENU SECTION ===== -->
+<div class="container py-5" id="menu-section">
+    <!-- Tiêu đề section -->
+    <div class="section-header">
+        <p class="section-tag">Thực đơn hôm nay</p>
+        <h2 class="section-title">Những món ăn <span>đặc sắc</span></h2>
+        <p class="section-desc">Được chọn lọc từ những nguyên liệu tốt nhất của vùng đất Bảy Núi</p>
+    </div>
+
+    <!-- Category Filter -->
+    @if (categories.Any())
+    {
+        <div class="d-flex flex-wrap gap-2 justify-content-center mb-5">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">Tất cả</button>
+            @foreach (var cat in categories)
+            {
+                <button class="filter-btn" onclick="filterCategory('@cat!.MaLoai', this)">@cat!.TenLoai</button>
+            }
+        </div>
+    }
+
+    <!-- Product Grid -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="productGrid">
+        @foreach (var item in Model)
+        {
+            <div class="col product-item" data-category="@item.MaLoai">
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <a asp-controller="MonAn" asp-action="Details" asp-route-id="@item.MaMon">
+                            <img src="~/images/@item.HinhAnh" alt="@item.TenMon" class="product-img"
+                                 onerror="this.onerror=null;this.src='/images/default_food.svg'" loading="lazy" />
+                        </a>
+                        @if (item.MaLoaiNavigation != null)
+                        {
+                            <span class="product-badge">@item.MaLoaiNavigation.TenLoai</span>
+                        }
+                        @if (item.SoLuongTon <= 0)
+                        {
+                            <div class="sold-out-overlay">
+                                <span>Hết hàng</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="product-body">
+                        <h5 class="product-name">
+                            <a asp-controller="MonAn" asp-action="Details" asp-route-id="@item.MaMon">@item.TenMon</a>
+                        </h5>
+                        <p class="product-desc">@item.MoTaNgan</p>
+                        <div class="product-footer">
+                            <span class="product-price">@item.GiaBan.ToString("N0")<small>đ</small></span>
+                            @if (item.SoLuongTon > 0)
+                            {
+                                <a asp-controller="MonAn" asp-action="Details" asp-route-id="@item.MaMon"
+                                   class="btn-order" title="Đặt món">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="btn-order disabled" style="opacity:0.4; cursor:not-allowed">
+                                    <i class="fa-solid fa-ban"></i>
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fa-solid fa-bowl-food fa-3x text-muted mb-3"></i>
+            <p class="text-muted">Chưa có món ăn nào được đăng tải.</p>
+        </div>
+    }
+</div>
+
+<!-- ===== ABOUT SECTION ===== -->
+<div class="about-section py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="about-img-grid">
+                    <img src="/images/gadot.jpg" alt="Gà đốt đặc sản" class="about-img-main"
+                         onerror="this.onerror=null;this.src='/images/default_food.svg'" />
+                    <img src="/images/lau1.jpg" alt="Lẩu mắm" class="about-img-sub"
+                         onerror="this.onerror=null;this.src='/images/default_food.svg'" />
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <p class="section-tag">Về chúng tôi</p>
+                <h2 class="section-title mb-3">Tinh hoa ẩm thực <span>Tri Tôn</span></h2>
+                <p class="text-muted mb-3" style="line-height:1.9">
+                    OCOP COFFEE Ẩm Thực tọa lạc bên Hồ Soài Check thơ mộng, giữa lòng thị trấn Tri Tôn – An Giang.
+                    Chúng tôi tự hào mang đến những món ăn đặc sản được chứng nhận OCOP, được chế biến từ
+                    nguyên liệu tươi sạch của vùng Thất Sơn huyền bí.
+                </p>
+                <p class="text-muted mb-4" style="line-height:1.9">
+                    Từ <strong>Gà đốt Ô Thum</strong> da giòn thịt ngọt, đến <strong>Lẩu mắm</strong> đậm đà
+                    truyền thống miền Tây — mỗi món ăn là một câu chuyện về văn hóa và đất người nơi đây.
+                </p>
+                <div class="d-flex gap-4 mb-4">
+                    <div class="text-center">
+                        <div style="font-size:2rem;font-weight:700;color:var(--red);font-family:'Playfair Display',serif">5+</div>
+                        <div class="small text-muted">Năm kinh nghiệm</div>
+                    </div>
+                    <div class="text-center">
+                        <div style="font-size:2rem;font-weight:700;color:var(--red);font-family:'Playfair Display',serif">1K+</div>
+                        <div class="small text-muted">Khách hài lòng</div>
+                    </div>
+                    <div class="text-center">
+                        <div style="font-size:2rem;font-weight:700;color:var(--red);font-family:'Playfair Display',serif">OCOP</div>
+                        <div class="small text-muted">Chứng nhận</div>
+                    </div>
+                </div>
+                <a asp-controller="Home" asp-action="LienHe" class="btn btn-danger rounded-pill px-4 py-2 fw-bold">
+                    <i class="fa-solid fa-phone me-2"></i>Liên hệ đặt bàn
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ===== HERO ===== */
+    .hero-section {
+        min-height: 88vh;
+        background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.55)),
+                    url('/images/gadot.jpg') center/cover no-repeat;
+    }
+    .hero-overlay { width: 100%; height: 100%; min-height: 88vh; display: flex; align-items: center; }
+    .hero-content { max-width: 680px; color: white; padding: 40px 0; }
+    .hero-tag { font-size: 13px; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-bottom: 16px; font-weight: 600; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.2; margin-bottom: 20px; }
+    .hero-title span { color: #c9a84c; }
+    .hero-desc { font-size: 16px; line-height: 1.8; color: rgba(255,255,255,0.85); margin-bottom: 32px; }
+    .btn-hero-primary { display: inline-flex; align-items: center; background: #d62828; color: white; padding: 14px 32px; border-radius: 50px; font-weight: 700; text-decoration: none; font-size: 15px; transition: all 0.3s; }
+    .btn-hero-primary:hover { background: #a71d1d; color: white; transform: translateY(-2px); }
+    .btn-hero-outline { display: inline-flex; align-items: center; border: 2px solid rgba(255,255,255,0.6); color: white; padding: 12px 28px; border-radius: 50px; font-weight: 600; text-decoration: none; font-size: 15px; transition: all 0.3s; }
+    .btn-hero-outline:hover { border-color: white; background: rgba(255,255,255,0.1); color: white; }
+    .hero-stats { display: flex; align-items: center; gap: 20px; }
+    .hero-stat strong { display: block; font-size: 1.5rem; font-family: 'Playfair Display', serif; color: #c9a84c; line-height: 1; }
+    .hero-stat span { font-size: 12px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; }
+    .hero-stat-divider { width: 1px; height: 35px; background: rgba(255,255,255,0.2); }
+
+    /* ===== FEATURES BAR ===== */
+    .features-bar { background: white; border-bottom: 1px solid #f0f0f0; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .feature-item { display: flex; align-items: center; gap: 16px; padding: 22px 24px; border-right: 1px solid #f0f0f0; }
+    .feature-item i { font-size: 28px; color: #d62828; min-width: 36px; }
+    .feature-item strong { display: block; font-size: 14px; font-weight: 700; color: #1a1a1a; }
+    .feature-item span { font-size: 12px; color: #888; }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header { text-align: center; margin-bottom: 48px; }
+    .section-tag { font-size: 13px; font-weight: 600; color: #d62828; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; color: #1a1a1a; margin-bottom: 12px; }
+    .section-title span { color: #d62828; }
+    .section-desc { color: #777; font-size: 15px; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+    /* ===== FILTER BUTTONS ===== */
+    .filter-btn { padding: 8px 22px; border-radius: 50px; border: 2px solid #e0e0e0; background: white; color: #555; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background: #d62828; border-color: #d62828; color: white; }
+
+    /* ===== PRODUCT CARD ===== */
+    .product-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 15px rgba(0,0,0,0.07); transition: transform 0.3s, box-shadow 0.3s; height: 100%; display: flex; flex-direction: column; }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 35px rgba(0,0,0,0.12); }
+    .product-img-box { position: relative; height: 200px; overflow: hidden; }
+    .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .product-card:hover .product-img { transform: scale(1.08); }
+    .product-badge { position: absolute; top: 12px; left: 12px; background: rgba(214,40,40,0.9); color: white; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .sold-out-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; }
+    .sold-out-overlay span { background: #555; color: white; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .product-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .product-name { font-weight: 700; font-size: 15px; margin-bottom: 6px; line-height: 1.4; }
+    .product-name a { color: #1a1a1a; text-decoration: none; }
+    .product-name a:hover { color: #d62828; }
+    .product-desc { color: #888; font-size: 12px; line-height: 1.6; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px; }
+    .product-footer { display: flex; justify-content: space-between; align-items: center; }
+    .product-price { font-size: 18px; font-weight: 700; color: #d62828; font-family: 'Playfair Display', serif; }
+    .product-price small { font-size: 12px; font-family: 'Be Vietnam Pro', sans-serif; }
+    .btn-order { width: 36px; height: 36px; border-radius: 50%; background: #d62828; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; transition: all 0.2s; }
+    .btn-order:hover { background: #a71d1d; color: white; transform: scale(1.1); }
+
+    /* ===== ABOUT SECTION ===== */
+    .about-section { background: #fff; }
+    .about-img-grid { position: relative; padding-bottom: 100px; }
+    .about-img-main { width: 80%; border-radius: 16px; object-fit: cover; height: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+    .about-img-sub { position: absolute; bottom: 0; right: 0; width: 50%; border-radius: 16px; object-fit: cover; height: 220px; border: 6px solid white; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+
+    @@media (max-width: 767px) {
+        .feature-item { border-right: none; border-bottom: 1px solid #f0f0f0; }
+        .about-img-sub { display: none; }
+        .about-img-main { width: 100%; }
+        .hero-section, .hero-overlay { min-height: 70vh; }
+    }
+</style>
+
+<script>
+    function filterCategory(cat, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.product-item').forEach(el => {
+            if (cat === 'all' || el.dataset.category === cat) {
+                el.style.display = '';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+</script>

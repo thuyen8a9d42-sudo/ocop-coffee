@@ -1,0 +1,120 @@
+@model BaoCaoCuoiKy.Models.MonAn
+
+@{
+    ViewData["Title"] = "Chỉnh sửa món ăn";
+    var images = new[]{"comtam.jpg","vit.jpg","gadot.jpg","gadot1.jpg","ca1.jpg","ca2.jpg","bo1.jpg","goi.jpg","lau1.jpg","Lau2.jpg","nammoi.jpg","SauDau.jpg","bo2.jpg"};
+}
+
+<div class="container-fluid py-4" style="max-width:900px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-pen-to-square me-2 text-warning"></i>Chỉnh sửa món ăn
+            </h4>
+            <small class="text-muted">Mã: <strong>@Model.MaMon</strong> — @Model.TenMon</small>
+        </div>
+        <a asp-action="AdminIndex" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Edit" asp-route-id="@Model.MaMon" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger border-0 rounded-3 py-2 small mb-3" style="display:@(ViewData.ModelState.IsValid || !ViewData.ModelState.Values.Any(v => v.Errors.Any()) ? "none" : "block")"></div>
+                <input type="hidden" asp-for="MaMon" />
+
+                <div class="row g-4">
+                    <!-- Cột trái: thông tin -->
+                    <div class="col-md-7">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">Mã món</label>
+                                <input class="form-control bg-light text-muted" value="@Model.MaMon" readonly />
+                                <div class="form-text" style="font-size:11px">Không thể thay đổi mã món</div>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="MaLoai" class="form-label fw-bold small">Danh mục <span class="text-danger">*</span></label>
+                                <select asp-for="MaLoai" class="form-select" asp-items="ViewBag.MaLoai"></select>
+                                <span asp-validation-for="MaLoai" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="TenMon" class="form-label fw-bold small">Tên món ăn <span class="text-danger">*</span></label>
+                                <input asp-for="TenMon" class="form-control" />
+                                <span asp-validation-for="TenMon" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="GiaBan" class="form-label fw-bold small">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                                <input asp-for="GiaBan" class="form-control" type="number" step="1000" min="0" />
+                                <span asp-validation-for="GiaBan" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="SoLuongTon" class="form-label fw-bold small">Số lượng tồn</label>
+                                <input asp-for="SoLuongTon" class="form-control" type="number" min="0" />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="MoTaNgan" class="form-label fw-bold small">Mô tả ngắn</label>
+                                <textarea asp-for="MoTaNgan" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ChiTiet" class="form-label fw-bold small">Chi tiết <span class="text-muted fw-normal">(hỗ trợ HTML)</span></label>
+                                <textarea asp-for="ChiTiet" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" asp-for="TrangThai" />
+                                    <label class="form-check-label fw-bold small" asp-for="TrangThai">Đang bán</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải: ảnh -->
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold small">Hình ảnh</label>
+                        <div class="border rounded-3 p-2 text-center bg-light mb-2" style="height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                            <img id="imgPreview" src="/images/@Model.HinhAnh"
+                                 style="max-width:100%;max-height:196px;object-fit:contain" alt="Ảnh hiện tại"
+                                 onerror="this.onerror=null;this.src='/images/default_food.svg'" />
+                        </div>
+                        <input asp-for="HinhAnh" class="form-control form-control-sm mb-2" id="hinhAnhInput"
+                               oninput="updatePreview(this.value)" />
+                        <div class="form-text small mb-2">Chọn nhanh ảnh có sẵn:</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var img in images)
+                            {
+                                <button type="button" class="badge bg-secondary border-0"
+                                        style="cursor:pointer;font-size:11px"
+                                        onclick="chonAnh('@img')">@img</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning px-4 rounded-pill fw-bold">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Lưu thay đổi
+                    </button>
+                    <a asp-action="AdminIndex" class="btn btn-outline-secondary px-4 rounded-pill">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updatePreview(fileName) {
+        var img = document.getElementById('imgPreview');
+        img.src = fileName.trim() ? '/images/' + fileName.trim() : '/images/default_food.svg';
+        img.onerror = function () { this.onerror = null; this.src = '/images/default_food.svg'; };
+    }
+    function chonAnh(fileName) {
+        document.getElementById('hinhAnhInput').value = fileName;
+        updatePreview(fileName);
+    }
+</script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,185 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.DanhGium>
+
+@{
+    ViewData["Title"] = "Quản lý đánh giá";
+    var trangThai = ViewBag.TrangThai as string;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-star me-2 text-warning"></i>Quản lý đánh giá / bình luận
+            </h4>
+            <small class="text-muted">Duyệt và kiểm duyệt đánh giá từ khách hàng</small>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div style="width:50px;height:50px;border-radius:12px;background:#fff3cd;display:flex;align-items:center;justify-content:center">
+                        <i class="fa-solid fa-star text-warning fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-4">@ViewBag.TotalCount</div>
+                        <div class="small text-muted">Tổng đánh giá</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div style="width:50px;height:50px;border-radius:12px;background:#d1fae5;display:flex;align-items:center;justify-content:center">
+                        <i class="fa-solid fa-circle-check text-success fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-4 text-success">@ViewBag.DuyetCount</div>
+                        <div class="small text-muted">Đã duyệt</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div style="width:50px;height:50px;border-radius:12px;background:#fee2e2;display:flex;align-items:center;justify-content:center">
+                        <i class="fa-solid fa-clock text-danger fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-4 text-danger">@ViewBag.ChuaDuyetCount</div>
+                        <div class="small text-muted">Chờ duyệt</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-0 pt-3 pb-0">
+            <ul class="nav nav-tabs border-0">
+                <li class="nav-item">
+                    <a class="nav-link fw-bold @(trangThai == null ? "active text-danger border-bottom border-danger border-2" : "text-muted")"
+                       asp-action="AdminIndex">
+                        Tất cả <span class="badge bg-secondary ms-1">@ViewBag.TotalCount</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-bold @(trangThai == "chua" ? "active text-danger border-bottom border-danger border-2" : "text-muted")"
+                       asp-action="AdminIndex" asp-route-trangThai="chua">
+                        Chờ duyệt <span class="badge bg-danger ms-1">@ViewBag.ChuaDuyetCount</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-bold @(trangThai == "duyet" ? "active text-danger border-bottom border-danger border-2" : "text-muted")"
+                       asp-action="AdminIndex" asp-route-trangThai="duyet">
+                        Đã duyệt <span class="badge bg-success ms-1">@ViewBag.DuyetCount</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-regular fa-star fa-3x mb-3 d-block"></i>
+                    Chưa có đánh giá nào.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4" style="width:50px">#</th>
+                                <th>Khách hàng</th>
+                                <th>Món ăn</th>
+                                <th style="width:120px">Sao</th>
+                                <th>Nội dung</th>
+                                <th style="width:130px">Ngày</th>
+                                <th style="width:110px" class="text-center">Trạng thái</th>
+                                <th style="width:130px" class="text-center pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{int stt = 1;}
+                            @foreach (var dg in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 text-muted small">@stt</td>
+                                    <td>
+                                        <div class="fw-bold small">@dg.TenDangNhap</div>
+                                        <div class="text-muted" style="font-size:11px">@dg.TenDangNhapNavigation?.HoTen</div>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-bold">@dg.MaMonNavigation?.TenMon</div>
+                                        <div class="text-muted" style="font-size:11px">@dg.MaMon</div>
+                                    </td>
+                                    <td>
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="fa-star @(i <= (dg.SoSao ?? 0) ? "fa-solid text-warning" : "fa-regular text-muted")" style="font-size:12px"></i>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="small" style="max-width:250px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">
+                                            @dg.NoiDung
+                                        </span>
+                                    </td>
+                                    <td class="small text-muted">
+                                        @dg.NgayBinhLuan?.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (dg.TrangThaiDuyet == true)
+                                        {
+                                            <span class="badge bg-success rounded-pill">Đã duyệt</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark rounded-pill">Chờ duyệt</span>
+                                        }
+                                    </td>
+                                    <td class="text-center pe-4">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            @if (dg.TrangThaiDuyet != true)
+                                            {
+                                                <form asp-action="Duyet" asp-route-id="@dg.MaDg" method="post">
+                                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-2" title="Duyệt">
+                                                        <i class="fa-solid fa-check"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="HuyDuyet" asp-route-id="@dg.MaDg" method="post">
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-2" title="Hủy duyệt">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            <form asp-action="Xoa" asp-route-id="@dg.MaDg" method="post"
+                                                  onsubmit="return confirm('Xóa đánh giá này?')">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2" title="Xóa">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                stt++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

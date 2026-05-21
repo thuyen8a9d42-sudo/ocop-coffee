@@ -1,0 +1,103 @@
+@model BaoCaoCuoiKy.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = "Sửa tài khoản";
+}
+
+<div class="container-fluid py-4" style="max-width:720px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-user-pen me-2 text-warning"></i>Sửa tài khoản
+            </h4>
+            <small class="text-muted">@@<strong>@Model.TenDangNhap</strong> — để trống mật khẩu nếu không muốn thay đổi</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Edit" asp-route-id="@Model.TenDangNhap" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger border-0 rounded-3 py-2 small mb-3" style="display:@(ViewData.ModelState.IsValid || !ViewData.ModelState.Values.Any(v => v.Errors.Any()) ? "none" : "block")"></div>
+                <input type="hidden" asp-for="TenDangNhap" />
+                <input type="hidden" asp-for="NgayTao" />
+                <input type="hidden" asp-for="Otp" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Tên đăng nhập</label>
+                        <input class="form-control bg-light text-muted" value="@Model.TenDangNhap" readonly />
+                        <div class="form-text" style="font-size:11px">Không thể thay đổi tên đăng nhập</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HoTen" class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
+                        <input asp-for="HoTen" class="form-control" />
+                        <span asp-validation-for="HoTen" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SoDienThoai" class="form-label fw-bold small">Số điện thoại</label>
+                        <input asp-for="SoDienThoai" class="form-control" placeholder="0xxxxxxxxx" />
+                        <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="VaiTro" class="form-label fw-bold small">Vai trò</label>
+                        <select asp-for="VaiTro" class="form-select">
+                            <option value="KhachHang">Khách hàng</option>
+                            <option value="Admin">Quản trị viên</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small">Trạng thái</label>
+                        <div class="form-check form-switch mt-2">
+                            <input type="checkbox" name="TrangThai" value="true" class="form-check-input" role="switch"
+                                   @(Model.TrangThai == true ? "checked" : "") />
+                            <label class="form-check-label small">Hoạt động</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small">Xác thực</label>
+                        <div class="form-check form-switch mt-2">
+                            <input type="checkbox" name="IsVerified" value="true" class="form-check-input" role="switch"
+                                   @(Model.IsVerified == true ? "checked" : "") />
+                            <label class="form-check-label small">Đã xác thực</label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="p-3 rounded-3 mb-1" style="background:#f8f9fa">
+                    <div class="fw-bold small mb-2">
+                        <i class="fa-solid fa-key me-1 text-muted"></i>Đặt lại mật khẩu <span class="text-muted fw-normal">(để trống nếu không thay đổi)</span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input asp-for="MatKhauHash" type="password" class="form-control form-control-sm"
+                                   placeholder="Mật khẩu mới..." autocomplete="new-password" />
+                            <span asp-validation-for="MatKhauHash" class="text-danger small"></span>
+                            <div class="form-text" style="font-size:11px">Phải có chữ hoa, thường, số và ký tự đặc biệt. Ví dụ: <code>Admin@12345</code></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-warning px-4 rounded-pill fw-bold">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Lưu thay đổi
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

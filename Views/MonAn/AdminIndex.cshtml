@@ -1,0 +1,235 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.MonAn>
+
+@{
+    ViewData["Title"] = "Quản lý món ăn";
+    int total      = Model.Count();
+    int dangBan    = Model.Count(m => m.TrangThai == true && (m.SoLuongTon ?? 0) > 0);
+    int hetHang    = Model.Count(m => m.TrangThai != true || (m.SoLuongTon ?? 0) == 0);
+    int loaiCount  = ((IEnumerable<BaoCaoCuoiKy.Models.LoaiMonAn>)ViewBag.DanhSachLoai).Count();
+}
+
+<div class="admin-page container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-utensils me-2 text-success"></i>Quản lý món ăn
+            </h4>
+            <small class="text-muted">Thêm, sửa, xóa và quản lý trạng thái tất cả món ăn</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                <i class="fa-solid fa-plus me-1"></i> Thêm món mới
+            </a>
+            <a asp-controller="TaiKhoan" asp-action="Dashboard" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 rounded-3 py-2 small mb-3 d-flex align-items-center">
+            <i class="fa-solid fa-circle-check me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-primary">
+                <div class="stat-value">@total</div>
+                <div class="stat-label">Tổng món ăn</div>
+                <i class="fa-solid fa-bowl-food stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-success">
+                <div class="stat-value">@dangBan</div>
+                <div class="stat-label">Đang bán</div>
+                <i class="fa-solid fa-circle-check stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-warning">
+                <div class="stat-value">@hetHang</div>
+                <div class="stat-label">Hết hàng / Ngừng bán</div>
+                <i class="fa-solid fa-ban stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-info">
+                <div class="stat-value">@loaiCount</div>
+                <div class="stat-label">Danh mục</div>
+                <i class="fa-solid fa-tags stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3 pb-0">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3">
+                <ul class="nav nav-tabs border-0 mb-0" id="menuTab">
+                    <li class="nav-item">
+                        <button class="nav-tab-btn active" onclick="filterMenu('all', this)">
+                            Tất cả <span class="badge bg-secondary ms-1">@total</span>
+                        </button>
+                    </li>
+                    @foreach (var loai in (IEnumerable<BaoCaoCuoiKy.Models.LoaiMonAn>)ViewBag.DanhSachLoai)
+                    {
+                        int soLuong = Model.Count(m => m.MaLoai == loai.MaLoai);
+                        if (soLuong > 0)
+                        {
+                            <li class="nav-item">
+                                <button class="nav-tab-btn" onclick="filterMenu('@loai.MaLoai', this)">
+                                    @loai.TenLoai <span class="badge bg-secondary ms-1">@soLuong</span>
+                                </button>
+                            </li>
+                        }
+                    }
+                </ul>
+                <div class="input-group" style="max-width:220px">
+                    <span class="input-group-text bg-light border-end-0 text-muted" style="font-size:13px">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0 ps-0 form-control-sm"
+                           placeholder="Tìm tên món..." onkeyup="searchMenu(this.value)" />
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="menuTable">
+                    <thead class="table-light">
+                        <tr class="small text-uppercase text-muted">
+                            <th class="ps-4" style="width:70px">Ảnh</th>
+                            <th>Tên món</th>
+                            <th>Danh mục</th>
+                            <th class="text-end">Giá bán</th>
+                            <th class="text-center">Tồn kho</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-bowl-food fa-2x mb-2 d-block"></i>
+                                    Chưa có món ăn nào
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            bool conHang = item.TrangThai == true && (item.SoLuongTon ?? 0) > 0;
+                            <tr class="menu-row" data-loai="@item.MaLoai" data-ten="@item.TenMon.ToLower()">
+                                <td class="ps-4">
+                                    <img src="~/images/@item.HinhAnh"
+                                         alt="@item.TenMon"
+                                         style="width:48px;height:48px;object-fit:cover;border-radius:8px"
+                                         onerror="this.onerror=null;this.src='/images/default_food.svg'" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold small">@item.TenMon</div>
+                                    <div class="text-muted" style="font-size:11px">@item.MaMon</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" style="font-size:11px">
+                                        @item.MaLoaiNavigation?.TenLoai
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold text-danger small">
+                                    @item.GiaBan.ToString("N0") đ
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @((item.SoLuongTon ?? 0) > 0 ? "bg-success" : "bg-danger")">
+                                        @(item.SoLuongTon ?? 0)
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (conHang)
+                                    {
+                                        <span class="status-badge badge-active">
+                                            <i class="fa-solid fa-circle me-1" style="font-size:8px"></i>Đang bán
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge badge-inactive">
+                                            <i class="fa-solid fa-ban me-1"></i>Ngừng bán
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a asp-action="Details" asp-route-id="@item.MaMon"
+                                           class="btn btn-outline-secondary btn-sm rounded-pill px-2" title="Xem chi tiết">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.MaMon"
+                                           class="btn btn-outline-warning btn-sm rounded-pill px-2" title="Chỉnh sửa">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MaMon"
+                                           class="btn btn-outline-danger btn-sm rounded-pill px-2" title="Xóa">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card { border-radius: 14px; padding: 20px; position: relative; overflow: hidden; color: white; }
+    .stat-warning { background: linear-gradient(135deg,#f6c23e,#e0a800); }
+    .stat-success { background: linear-gradient(135deg,#1cc88a,#13855c); }
+    .stat-primary { background: linear-gradient(135deg,#4e73df,#224abe); }
+    .stat-info    { background: linear-gradient(135deg,#36b9cc,#1a8a9a); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+    .stat-icon { position: absolute; right: -8px; bottom: -12px; font-size: 4rem; opacity: 0.2; }
+
+    .nav-tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 8px 14px; font-weight: 600; font-size: 13px; color: #6c757d; cursor: pointer; transition: all 0.2s; white-space:nowrap; }
+    .nav-tab-btn:hover { color: #d62828; }
+    .nav-tab-btn.active { color: #d62828; border-bottom-color: #d62828; }
+
+    .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+    .badge-active   { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-inactive { background: #fce4ec; color: #c62828; border: 1px solid #ef9a9a; }
+</style>
+
+<script>
+    var activeLoai = 'all';
+
+    function filterMenu(loai, btn) {
+        activeLoai = loai;
+        document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilter();
+    }
+
+    function searchMenu(q) {
+        q = q.toLowerCase().trim();
+        document.querySelectorAll('.menu-row').forEach(row => {
+            var matchLoai = activeLoai === 'all' || row.dataset.loai === activeLoai;
+            var matchSearch = !q || row.dataset.ten.includes(q);
+            row.style.display = (matchLoai && matchSearch) ? '' : 'none';
+        });
+    }
+
+    function applyFilter() {
+        document.querySelectorAll('.menu-row').forEach(row => {
+            row.style.display = (activeLoai === 'all' || row.dataset.loai === activeLoai) ? '' : 'none';
+        });
+    }
+</script>

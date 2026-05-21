@@ -1,0 +1,213 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.DonHang>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    int cho = Model.Count(o => o.TrangThaiDonHang == "Chờ xác nhận");
+    int daDuyet = Model.Count(o => o.TrangThaiDonHang == "Đã xác nhận");
+    int total = Model.Count();
+    decimal doanhThu = Model.Where(o => o.TrangThaiDonHang == "Đã xác nhận").Sum(o => o.TongTien ?? 0);
+}
+
+<div class="admin-page container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-file-invoice-dollar me-2 text-warning"></i>Xử lý đơn hàng
+            </h4>
+            <small class="text-muted">Quản lý và duyệt tất cả đơn đặt món</small>
+        </div>
+        <a asp-controller="TaiKhoan" asp-action="Dashboard" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-warning">
+                <div class="stat-value">@cho</div>
+                <div class="stat-label">Chờ xác nhận</div>
+                <i class="fa-solid fa-clock stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-success">
+                <div class="stat-value">@daDuyet</div>
+                <div class="stat-label">Đã xác nhận</div>
+                <i class="fa-solid fa-circle-check stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-primary">
+                <div class="stat-value">@total</div>
+                <div class="stat-label">Tổng đơn hàng</div>
+                <i class="fa-solid fa-receipt stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-danger">
+                <div class="stat-value">@doanhThu.ToString("N0")</div>
+                <div class="stat-label">Doanh thu (đ)</div>
+                <i class="fa-solid fa-coins stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3 pb-0">
+            <ul class="nav nav-tabs border-0" id="orderTab">
+                <li class="nav-item">
+                    <button class="nav-tab-btn active" onclick="filterOrders('all', this)">
+                        Tất cả <span class="badge bg-secondary ms-1">@total</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-tab-btn text-warning" onclick="filterOrders('Chờ xác nhận', this)">
+                        Chờ duyệt <span class="badge bg-warning text-dark ms-1">@cho</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-tab-btn text-success" onclick="filterOrders('Đã xác nhận', this)">
+                        Đã xác nhận <span class="badge bg-success ms-1">@daDuyet</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="ordersTable">
+                    <thead class="table-light">
+                        <tr class="small text-uppercase text-muted">
+                            <th class="ps-4">Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Món ăn</th>
+                            <th>Ngày đặt</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-inbox fa-2x mb-2 d-block"></i>
+                                    Chưa có đơn hàng nào
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var order in Model)
+                        {
+                            <tr class="order-row" data-status="@order.TrangThaiDonHang">
+                                <td class="ps-4">
+                                    <span class="fw-bold text-dark">#@order.MaDonHang</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar">@(order.TenDangNhap?.Length > 0 ? order.TenDangNhap[0].ToString().ToUpper() : "?")</div>
+                                        <div>
+                                            <div class="fw-bold small">@order.TenDangNhapNavigation?.HoTen</div>
+                                            <div class="text-muted" style="font-size:11px">@order.TenDangNhap</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        @foreach (var ct in order.ChiTietDonHangs.Take(3))
+                                        {
+                                            <img src="~/images/@ct.MaMonNavigation?.HinhAnh"
+                                                 class="rounded" style="width:32px;height:32px;object-fit:cover;"
+                                                 title="@ct.MaMonNavigation?.TenMon"
+                                                 onerror="this.onerror=null;this.src='/images/default_food.svg'" />
+                                        }
+                                        @if (order.ChiTietDonHangs.Count > 3)
+                                        {
+                                            <span class="text-muted small">+@(order.ChiTietDonHangs.Count - 3)</span>
+                                        }
+                                        <span class="text-muted small ms-1">(@order.ChiTietDonHangs.Count món)</span>
+                                    </div>
+                                </td>
+                                <td class="text-muted small">@order.NgayDat?.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end fw-bold text-danger">@order.TongTien?.ToString("N0") đ</td>
+                                <td class="text-center">
+                                    @if (order.TrangThaiDonHang == "Chờ xác nhận")
+                                    {
+                                        <span class="status-badge badge-pending">
+                                            <i class="fa-solid fa-spinner fa-spin me-1"></i>Chờ xác nhận
+                                        </span>
+                                    }
+                                    else if (order.TrangThaiDonHang == "Đã xác nhận")
+                                    {
+                                        <span class="status-badge badge-success">
+                                            <i class="fa-solid fa-circle-check me-1"></i>Đã xác nhận
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge badge-secondary">@order.TrangThaiDonHang</span>
+                                    }
+                                </td>
+                                <td class="text-center pe-4">
+                                    @if (order.TrangThaiDonHang == "Chờ xác nhận")
+                                    {
+                                        <form asp-action="DuyetDonHang" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@order.MaDonHang" />
+                                            <input type="hidden" name="returnUrl" value="Index" />
+                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3"
+                                                    onclick="return confirm('Duyệt đơn hàng #@order.MaDonHang?')">
+                                                <i class="fa-solid fa-check me-1"></i>Duyệt
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success small fw-bold">
+                                            <i class="fa-solid fa-check-double me-1"></i>Đã xong
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Stat Cards */
+    .stat-card { border-radius: 14px; padding: 20px; position: relative; overflow: hidden; color: white; }
+    .stat-warning { background: linear-gradient(135deg,#f6c23e,#e0a800); }
+    .stat-success { background: linear-gradient(135deg,#1cc88a,#13855c); }
+    .stat-primary { background: linear-gradient(135deg,#4e73df,#224abe); }
+    .stat-danger  { background: linear-gradient(135deg,#e74a3b,#be2617); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+    .stat-icon { position: absolute; right: -8px; bottom: -12px; font-size: 4rem; opacity: 0.2; }
+    /* Tabs */
+    .nav-tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 10px 16px; font-weight: 600; font-size: 14px; color: #6c757d; cursor: pointer; transition: all 0.2s; }
+    .nav-tab-btn:hover { color: #d62828; }
+    .nav-tab-btn.active { color: #d62828; border-bottom-color: #d62828; }
+    /* User Avatar */
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: #d62828; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    /* Status Badges */
+    .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+    .badge-pending { background: #fff8e1; color: #f9a825; border: 1px solid #ffe082; }
+    .badge-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-secondary { background: #f5f5f5; color: #616161; border: 1px solid #e0e0e0; }
+</style>
+
+<script>
+    function filterOrders(status, btn) {
+        document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.order-row').forEach(row => {
+            row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+        });
+    }
+</script>

@@ -1,0 +1,154 @@
+@model IEnumerable<BaoCaoCuoiKy.Models.DonHang>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+    var userName = HttpContextAccessor.HttpContext.Session.GetString("UserName");
+    var now = DateTime.Now;
+}
+
+<div class="container py-4" style="max-width:900px">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-receipt me-2 text-danger"></i>Lịch sử đơn hàng</h4>
+            <small class="text-muted">Theo dõi và quản lý các đơn hàng của bạn</small>
+        </div>
+        <a asp-controller="MonAn" asp-action="Index" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold">
+            <i class="fa-solid fa-plus me-1"></i>Đặt thêm
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var order in Model)
+        {
+            var deadlineHuy = order.NgayDat?.AddMinutes(30);
+            var canCancel = order.TrangThaiDonHang == "Chờ xác nhận" && deadlineHuy.HasValue && now < deadlineHuy.Value;
+            var remainSecs = canCancel ? (int)(deadlineHuy!.Value - now).TotalSeconds : 0;
+
+            string statusBadge = order.TrangThaiDonHang switch
+            {
+                "Chờ xác nhận" => "bg-warning text-dark",
+                "Đã xác nhận"  => "bg-success",
+                "Đã hủy"       => "bg-secondary",
+                "Đang giao"    => "bg-primary",
+                "Hoàn thành"   => "bg-info text-dark",
+                _ => "bg-light text-dark"
+            };
+
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <!-- Card header -->
+                <div class="card-header border-0 rounded-top-3 py-3 px-4 d-flex justify-content-between align-items-center"
+                     style="background:#f8f9fa">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="fw-bold text-dark">#@order.MaDonHang</span>
+                        <span class="badge @statusBadge rounded-pill">@order.TrangThaiDonHang</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small">
+                            <i class="fa-regular fa-clock me-1"></i>@order.NgayDat?.ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                        @if (canCancel)
+                        {
+                            <form asp-action="HuyDonHang" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #@order.MaDonHang?')">
+                                <input type="hidden" name="id" value="@order.MaDonHang" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
+                                    <i class="fa-solid fa-ban me-1"></i>Hủy đơn
+                                    <span class="badge bg-danger ms-1" id="countdown-@order.MaDonHang">@remainSecs&#x73;</span>
+                                </button>
+                            </form>
+                        }
+                        else if (order.TrangThaiDonHang == "Chờ xác nhận" && !canCancel)
+                        {
+                            <span class="text-muted small fst-italic">
+                                <i class="fa-solid fa-lock me-1"></i>Hết hạn hủy
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-body px-4 py-3">
+                    <!-- Items -->
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-2">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width:60px">Ảnh</th>
+                                    <th>Món ăn</th>
+                                    <th class="text-center" style="width:80px">SL</th>
+                                    <th class="text-end" style="width:120px">Đơn giá</th>
+                                    <th class="text-end" style="width:130px">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in order.ChiTietDonHangs)
+                                {
+                                    <tr>
+                                        <td>
+                                            <img src="~/images/@item.MaMonNavigation?.HinhAnh"
+                                                 alt="@item.MaMonNavigation?.TenMon"
+                                                 style="width:44px;height:44px;object-fit:cover;border-radius:8px"
+                                                 onerror="this.src='/images/default_food.svg'">
+                                        </td>
+                                        <td class="fw-bold small">@item.MaMonNavigation?.TenMon</td>
+                                        <td class="text-center small">@item.SoLuong</td>
+                                        <td class="text-end small text-muted">@item.GiaTaiThoiDiem?.ToString("N0")đ</td>
+                                        <td class="text-end small fw-bold">@((item.SoLuong * item.GiaTaiThoiDiem)?.ToString("N0"))đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <div class="text-muted small">
+                            @if (!string.IsNullOrEmpty(order.GhiChu))
+                            {
+                                <i class="fa-solid fa-note-sticky me-1"></i><em>@order.GhiChu</em>
+                            }
+                        </div>
+                        <div class="fw-bold">
+                            Tổng: <span class="text-danger fs-6">@order.TongTien?.ToString("N0") VNĐ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fa-solid fa-receipt fa-3x text-muted mb-3 d-block"></i>
+            <h5 class="text-muted">Bạn chưa có đơn hàng nào</h5>
+            <a asp-controller="MonAn" asp-action="Index" class="btn btn-danger rounded-pill px-4 mt-3">
+                <i class="fa-solid fa-utensils me-2"></i>Xem thực đơn ngay
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    // Countdown timer cho nút hủy đơn
+    document.querySelectorAll('[id^="countdown-"]').forEach(function (el) {
+        var orderId = el.id.replace('countdown-', '');
+        var remaining = parseInt(el.textContent);
+
+        var timer = setInterval(function () {
+            remaining--;
+            if (remaining <= 0) {
+                clearInterval(timer);
+                var btn = el.closest('form');
+                if (btn) {
+                    btn.replaceWith('<span class="text-muted small fst-italic"><i class="fa-solid fa-lock me-1"></i>Hết hạn hủy</span>');
+                }
+            } else {
+                el.textContent = remaining + 's';
+            }
+        }, 1000);
+    });
+</script>
+}

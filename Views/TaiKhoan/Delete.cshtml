@@ -1,0 +1,47 @@
+@model BaoCaoCuoiKy.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = "Xóa tài khoản";
+}
+
+<div class="container-fluid py-4" style="max-width:560px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0 text-danger">
+            <i class="fa-solid fa-user-minus me-2"></i>Xóa tài khoản
+        </h4>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-danger border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3" style="background:#fce4ec">
+                <div style="width:54px;height:54px;border-radius:50%;background:#d32f2f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0">
+                    @(Model.HoTen?.Length > 0 ? Model.HoTen[0].ToString().ToUpper() : "?")
+                </div>
+                <div>
+                    <div class="fw-bold fs-6">@Model.HoTen</div>
+                    <div class="text-muted small">@@@Model.TenDangNhap</div>
+                    <div class="text-muted" style="font-size:12px">@Model.Email</div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning border-0 rounded-3 py-2 small mb-4">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                Thao tác này <strong>không thể hoàn tác</strong>. Tất cả đơn hàng liên quan cũng sẽ bị xóa.
+            </div>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@Model.TenDangNhap" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold"
+                            onclick="return confirm('Chắc chắn xóa tài khoản @Model.TenDangNhap?')">
+                        <i class="fa-solid fa-trash me-2"></i>Xác nhận xóa
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
